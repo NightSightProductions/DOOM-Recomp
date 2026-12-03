@@ -14,6 +14,9 @@ Status: boots on device through vkCreateDevice and swapchain creation; needs the
 - `runtime/ios_compat.h` force-included shim: CGAssociateMouse no-op, `crypt` rename; audio uses
   `-DkAudioUnitSubType_DefaultOutput=kAudioUnitSubType_RemoteIO`.
 - `Makefile`             builds libgame.a + both DLL libs for iOS and the patched `rt.c` into `build/`.
+- `patches/framework/`   build-time patches to copies of framework files (the submodule stays pristine): 0001 guest strip, 0002 decommit on 16 KB
+  pages, 0003 audio file I/O log, 0004 XAudio2 restart on a new mastering voice (without it the in-game video audio stays silent; likely
+  affects macOS too). `scripts/patch_gen.py` applies a workaround to the translated game code (checkpoint reload crash).
 - `app/project.yml`      xcodegen project (`xcodegen generate`, then build/install with xcodebuild or devicectl).
 All other framework runtime files are compiled unmodified.
 

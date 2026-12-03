@@ -48,9 +48,14 @@ static void gate_wait(void) {
 static PFN_vkQueueSubmit real_submit;
 static PFN_vkQueuePresentKHR real_present;
 static PFN_vkAcquireNextImageKHR real_acquire;
-static VkResult wrap_submit(VkQueue q, uint32_t n, const VkSubmitInfo *si, VkFence f) { gate_wait(); return real_submit(q, n, si, f); }
-static VkResult wrap_present(VkQueue q, const VkPresentInfoKHR *pi) { gate_wait(); return real_present(q, pi); }
-static VkResult wrap_acquire(VkDevice d, VkSwapchainKHR sc, uint64_t t, VkSemaphore s, VkFence f, uint32_t *i) { gate_wait(); return real_acquire(d, sc, t, s, f, i); }
+// The game calls Vulkan from its own pthreads, which have no Objective-C autorelease pool, so every object the driver and Metal
+// autorelease there (several per frame) was never freed. Each of these calls runs in a pool of its own.
+void *objc_autoreleasePoolPush(void);
+void objc_autoreleasePoolPop(void *pool);
+#define POOLED(call) do { void *pool = objc_autoreleasePoolPush(); VkResult r = call; objc_autoreleasePoolPop(pool); return r; } while (0)
+static VkResult wrap_submit(VkQueue q, uint32_t n, const VkSubmitInfo *si, VkFence f) { gate_wait(); POOLED(real_submit(q, n, si, f)); }
+static VkResult wrap_present(VkQueue q, const VkPresentInfoKHR *pi) { gate_wait(); POOLED(real_present(q, pi)); }
+static VkResult wrap_acquire(VkDevice d, VkSwapchainKHR sc, uint64_t t, VkSemaphore s, VkFence f, uint32_t *i) { gate_wait(); POOLED(real_acquire(d, sc, t, s, f, i)); }
 
 __attribute__((visibility("default"), used))
 PFN_void vkGetInstanceProcAddr(void *instance, const char *name) {

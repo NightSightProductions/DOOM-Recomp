@@ -41,6 +41,16 @@ static void *game_thread(void *arg) {
         for (int i = 0; i < ne; i++) v[gargc++] = (char *)rt_game.extra_args[i];
         gargv = v;
     }
+    // Settings app > DOOM > "Skip intro videos" (default on): the game's own cvars for the logo videos and the "press any key" prompts
+    NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
+    if (![ud objectForKey:@"skip_intro"] || [ud boolForKey:@"skip_intro"]) {
+        char **v = calloc((size_t)(gargc + 5), sizeof *v);
+        memcpy(v, gargv, (size_t)gargc * sizeof *v);
+        v[gargc++] = "+com_skipIntroVideo"; v[gargc++] = "1";
+        v[gargc++] = "+com_skipKeyPressOnLoadScreens"; v[gargc++] = "1";
+        gargv = v;
+        rt_log("[boot] skipping intro videos\n");
+    }
     rt_log("[boot] game folder %s\n", g_dir);
     rt_load_image(g_exe);
     if (chdir(g_dir)) { perror(g_dir); return NULL; }
@@ -56,6 +66,7 @@ static void *game_thread(void *arg) {
 
 
 // Resident+swapped (dirty) memory by VM tag, largest first: what is growing.
+void rt_ios_vm_stats(int *n, unsigned long long *bytes);
 static void vm_tag_summary(char *out, size_t n) {
     static uint64_t bytes[256]; memset(bytes, 0, sizeof bytes);
     vm_address_t a = 0; natural_t depth = 0;
@@ -103,7 +114,7 @@ static void *perf_thread(void *arg) {
         { extern double cocoa_dl_interval_ms; extern int cocoa_dl_count;
           if (cocoa_dl_count) { o += snprintf(line + o, sizeof line - (size_t)o, " displayLink=%.2fms", cocoa_dl_interval_ms / cocoa_dl_count); cocoa_dl_interval_ms = 0; cocoa_dl_count = 0; } }
         rt_log("%s\n", line);
-        { static int tick; if (++tick % 6 == 0) { char vl[400]; vm_tag_summary(vl, sizeof vl); rt_log("%s\n", vl); } }
+        { static int tick; if (++tick % 6 == 0) { int rn; unsigned long long rb; rt_ios_vm_stats(&rn, &rb); rt_log("[vm] guest regions=%d (limit 65536) mapped=%lluMB\n", rn, rb >> 20); char vl[400]; vm_tag_summary(vl, sizeof vl); rt_log("%s\n", vl); } }
     }
     return NULL;
 }
@@ -148,7 +159,14 @@ static int is_game_dir(const char *d) {
     UIApplication *app = UIApplication.sharedApplication;
     static int started; if (started++) return;
     setvbuf(stderr, NULL, _IONBF, 0);
-    { NSString *d0 = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject; freopen([d0 stringByAppendingPathComponent:@"DOOM-recomp.log"].fileSystemRepresentation, "w", stderr); setvbuf(stderr, NULL, _IONBF, 0); fprintf(stderr, "[boot] launched, strip claimed: %d\n", rt_guest_strip_claimed()); }
+    { NSString *d0 = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject; NSString *lf = [d0 stringByAppendingPathComponent:@"DOOM-recomp.log"];
+      // keep the earlier sessions: relaunching after a crash must not erase its log (.prev is the last one, .prev2/3 before it)
+      for (int k = 3; k >= 1; k--) {
+          NSString *from = k == 1 ? lf : [d0 stringByAppendingPathComponent:k == 2 ? @"DOOM-recomp.prev.log" : @"DOOM-recomp.prev2.log"];
+          NSString *to = [d0 stringByAppendingPathComponent:k == 1 ? @"DOOM-recomp.prev.log" : [NSString stringWithFormat:@"DOOM-recomp.prev%d.log", k]];
+          rename(from.fileSystemRepresentation, to.fileSystemRepresentation);
+      }
+      freopen(lf.fileSystemRepresentation, "w", stderr); setvbuf(stderr, NULL, _IONBF, 0); fprintf(stderr, "[boot] launched, strip claimed: %d\n", rt_guest_strip_claimed()); }
     { char exe[PATH_MAX]; uint32_t n = sizeof exe; if (!_NSGetExecutablePath(exe, &n)) setenv("RT_VULKAN_LIB", exe, 0); }   // vk_ios.c
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     if (getenv("RT_LOG_FILE")) freopen([docs stringByAppendingPathComponent:@"DOOM-recomp.log"].fileSystemRepresentation, "w", stderr);

@@ -12,6 +12,8 @@
 #import <CoreMotion/CoreMotion.h>
 #include <stdatomic.h>
 #include <pthread.h>
+#include <mach/mach.h>
+#include <os/proc.h>
 #include "cocoa.h"
 void rt_log(const char *fmt, ...);
 void rt_ios_gpu_pause(int paused);   // vk_ios.c
@@ -248,10 +250,20 @@ void cocoa_pump(int wait_ms) {
 // ---------------- cursor ----------------
 void cocoa_cursor_pos(int *x, int *y) { *x = atomic_load(&g_cx); *y = atomic_load(&g_cy); }
 void cocoa_set_cursor_pos(int x, int y) { atomic_store(&g_cx, x); atomic_store(&g_cy, y); }
+static atomic_int g_cursor_vis = 1;   // the game's cursor is shown (menus): no touch controls
+static int g_pad_present;             // a game controller is connected: it drives the game, touch controls stay hidden
+static void update_controls_visibility(void);   // defined after the controls view
+static void pads_changed(void) {
+    int n = 0; for (GCController *c in GCController.controllers) if (c.extendedGamepad) n++;
+    if ((n > 0) != g_pad_present) rt_log("[cocoa] game controller %s: touch controls %s\n", n ? "connected" : "disconnected", n ? "reduced to GYRO and SENS" : "shown");
+    g_pad_present = n > 0;
+    update_controls_visibility();
+}
 void cocoa_cursor_visible(int v) {
     atomic_store(&g_pointer_locked, !v);
     rt_log("[cocoa] mouse capture %s\n", v ? "off" : "on");
-    dispatch_async(dispatch_get_main_queue(), ^{ [g_root setNeedsUpdateOfPrefersPointerLocked]; g_controls.hidden = v; if (v) release_latched(); });
+    atomic_store(&g_cursor_vis, v);
+    dispatch_async(dispatch_get_main_queue(), ^{ [g_root setNeedsUpdateOfPrefersPointerLocked]; update_controls_visibility(); });
 }
 void cocoa_mouse_delta(int *dx, int *dy) { *dx = atomic_exchange(&g_dx, 0); *dy = atomic_exchange(&g_dy, 0); }
 
@@ -445,6 +457,7 @@ static void build_overlay(void) {
 - (void)touchesCancelled:(NSSet<UITouch *> *)ts withEvent:(UIEvent *)e { [self end:ts]; }
 @end
 
+static double g_ctl_alpha = 1.0;   // opacity of all touch controls (edit mode slider)
 typedef enum { ACT_KEY, ACT_MOUSE, ACT_WHEEL, ACT_CUSTOM } ActKind;
 @interface RTActionButton : UIButton @property ActKind kind; @property int code, arg; @property(copy) void (^tap)(RTActionButton *); @property BOOL armed; @property double downAt; @end
 @implementation RTActionButton
@@ -525,16 +538,82 @@ static RTActionButton *action(NSString *title, ActKind kind, int code, int arg, 
     [b addTarget:b action:@selector(released) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
     return b;
 }
-@interface RTControlsView : UIView @property(strong) RTStick *stick; @property(strong) NSArray<RTActionButton *> *buttons; @property(strong) NSArray<NSValue *> *offsets; @end
+@interface RTControlsView : UIView
+@property(strong) RTStick *stick; @property(strong) NSArray<RTActionButton *> *buttons;
+@property(strong) NSMutableArray<NSValue *> *offsets; @property(strong) NSArray<NSValue *> *defaultOffsets;
+@property(strong) UIView *content, *panel; @property(strong) UIButton *gear; @property(strong) UISlider *slider;
+@property(nonatomic) BOOL editing; @property(weak) RTActionButton *drag; @property CGPoint grab;
+@end
 @implementation RTControlsView
+// Edit mode (the gear at the top right): buttons stop firing and can be dragged to new spots; a slider sets the opacity of all
+// controls. Positions (offsets from the bottom-right corner) and opacity are saved in NSUserDefaults.
+- (void)setEditing:(BOOL)on {
+    _editing = on;
+    for (RTActionButton *b in self.buttons) {
+        b.userInteractionEnabled = !on;
+        b.layer.borderWidth = on ? 3 : 2;
+        b.layer.borderColor = (on ? UIColor.systemYellowColor : [UIColor colorWithWhite:1 alpha:0.45]).CGColor;
+    }
+    if (on) { release_latched(); self.stick.dirs = 0; }
+    self.panel.hidden = !on; self.gear.hidden = on; self.drag = nil;
+    [self setNeedsLayout];
+}
+- (void)enterEdit { self.editing = YES; }
+- (void)doneEdit { self.editing = NO; [self save]; }
+- (void)resetEdit {
+    self.offsets = [self.defaultOffsets mutableCopy];
+    g_ctl_alpha = 1.0; self.slider.value = 1.0; self.content.alpha = 1.0;
+    [self save]; [self setNeedsLayout];
+}
+- (void)opacityChanged:(UISlider *)sl { g_ctl_alpha = sl.value; self.content.alpha = g_ctl_alpha; [self save]; }
+- (void)save {
+    NSMutableArray *a = [NSMutableArray array];
+    for (NSValue *v in self.offsets) [a addObject:@[ @(v.CGPointValue.x), @(v.CGPointValue.y) ]];
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [d setObject:a forKey:@"ctlOffsets"]; [d setDouble:g_ctl_alpha forKey:@"ctlAlpha"];
+}
+- (void)makePanel {
+    UIView *p = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 360, 150)];
+    p.backgroundColor = [UIColor colorWithWhite:0 alpha:0.75]; p.layer.cornerRadius = 14; p.hidden = YES;
+    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(16, 10, 328, 24)];
+    l.text = @"Edit controls: drag buttons to move them"; l.textColor = UIColor.whiteColor; l.font = [UIFont boldSystemFontOfSize:14];
+    l.textAlignment = NSTextAlignmentCenter; [p addSubview:l];
+    UILabel *o = [[UILabel alloc] initWithFrame:CGRectMake(16, 52, 70, 30)];
+    o.text = @"Opacity"; o.textColor = UIColor.whiteColor; o.font = [UIFont systemFontOfSize:14]; [p addSubview:o];
+    UISlider *sl = [[UISlider alloc] initWithFrame:CGRectMake(90, 52, 254, 30)];
+    sl.minimumValue = 0.15; sl.maximumValue = 1.0; sl.value = g_ctl_alpha;
+    [sl addTarget:self action:@selector(opacityChanged:) forControlEvents:UIControlEventValueChanged];
+    [p addSubview:sl]; self.slider = sl;
+    UIButton *r = [UIButton buttonWithType:UIButtonTypeSystem]; r.frame = CGRectMake(16, 98, 150, 38);
+    [r setTitle:@"Reset" forState:UIControlStateNormal]; [r addTarget:self action:@selector(resetEdit) forControlEvents:UIControlEventTouchUpInside];
+    UIButton *d = [UIButton buttonWithType:UIButtonTypeSystem]; d.frame = CGRectMake(194, 98, 150, 38);
+    [d setTitle:@"Done" forState:UIControlStateNormal]; [d addTarget:self action:@selector(doneEdit) forControlEvents:UIControlEventTouchUpInside];
+    for (UIButton *b in @[ r, d ]) { b.backgroundColor = [UIColor colorWithWhite:1 alpha:0.2]; b.layer.cornerRadius = 10; b.titleLabel.font = [UIFont boldSystemFontOfSize:16]; [b setTitleColor:UIColor.whiteColor forState:UIControlStateNormal]; [p addSubview:b]; }
+    self.panel = p; [self addSubview:p];
+    UIButton *g = [UIButton buttonWithType:UIButtonTypeCustom]; g.frame = CGRectMake(0, 0, 40, 40);
+    [g setTitle:@"\u2699\uFE0E" forState:UIControlStateNormal]; g.titleLabel.font = [UIFont systemFontOfSize:22];
+    g.backgroundColor = [UIColor colorWithWhite:1 alpha:0.15]; g.layer.cornerRadius = 20; g.alpha = 0.6;
+    [g addTarget:self action:@selector(enterEdit) forControlEvents:UIControlEventTouchUpInside];
+    self.gear = g; [self addSubview:g];
+}
 // The left half of the screen is a floating stick: a touch there puts the stick under the finger. Buttons keep their own
 // touches; the right half's empty space goes to the game view (look).
 - (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e {
     UIView *v = [super hitTest:p withEvent:e];
-    if (v != self) return v;
+    if (v != self && v != self.content) return v;
+    if (self.editing) return self;
+    if (g_pad_present) return nil;
     return p.x < self.bounds.size.width * 0.5 ? self : nil;
 }
 - (void)touchesBegan:(NSSet<UITouch *> *)ts withEvent:(UIEvent *)e {
+    if (self.editing) {
+        CGPoint p = [ts.anyObject locationInView:self]; self.drag = nil;
+        for (NSInteger i = (NSInteger)self.buttons.count - 1; i >= 0; i--) {
+            RTActionButton *b = self.buttons[i];
+            if (CGRectContainsPoint(CGRectInset(b.frame, -8, -8), p)) { self.drag = b; self.grab = CGPointMake(b.center.x - p.x, b.center.y - p.y); break; }
+        }
+        return;
+    }
     if (self.stick.tracking) return;
     UITouch *t = ts.anyObject; CGPoint p = [t locationInView:self];
     CGFloat h = self.stick.bounds.size.width / 2;
@@ -542,8 +621,21 @@ static RTActionButton *action(NSString *title, ActKind kind, int code, int arg, 
     self.stick.center = p; self.stick.alpha = 1;
     self.stick.tracking = t; [self.stick update:t];
 }
-- (void)touchesMoved:(NSSet<UITouch *> *)ts withEvent:(UIEvent *)e { if (self.stick.tracking && [ts containsObject:self.stick.tracking]) [self.stick update:self.stick.tracking]; }
+- (void)touchesMoved:(NSSet<UITouch *> *)ts withEvent:(UIEvent *)e {
+    if (self.editing) {
+        if (!self.drag) return;
+        CGPoint p = [ts.anyObject locationInView:self], c = CGPointMake(p.x + self.grab.x, p.y + self.grab.y);
+        UIEdgeInsets in = self.safeAreaInsets; CGFloat W = self.bounds.size.width, H = self.bounds.size.height, h = self.drag.bounds.size.width / 2;
+        c.x = fmax(in.left + h, fmin(c.x, W - in.right - h)); c.y = fmax(in.top + h, fmin(c.y, H - in.bottom - h));
+        NSUInteger i = [self.buttons indexOfObject:self.drag];
+        self.offsets[i] = [NSValue valueWithCGPoint:CGPointMake(W - in.right - c.x, H - in.bottom - c.y)];
+        [self setNeedsLayout];
+        return;
+    }
+    if (self.stick.tracking && [ts containsObject:self.stick.tracking]) [self.stick update:self.stick.tracking];
+}
 - (void)touchesEnded:(NSSet<UITouch *> *)ts withEvent:(UIEvent *)e {
+    if (self.editing) { if (self.drag) [self save]; self.drag = nil; return; }
     if (!self.stick.tracking || ![ts containsObject:self.stick.tracking]) return;
     [self.stick end:ts];
     self.stick.alpha = 0.55; [self setNeedsLayout];   // back to the resting spot
@@ -553,6 +645,9 @@ static RTActionButton *action(NSString *title, ActKind kind, int code, int arg, 
     [super layoutSubviews];
     UIEdgeInsets in = self.safeAreaInsets; CGFloat W = self.bounds.size.width, H = self.bounds.size.height;
     CGFloat sz = 150;
+    self.content.frame = self.bounds;
+    self.gear.center = CGPointMake(W - in.right - 36, in.top + 30);
+    self.panel.center = CGPointMake(W / 2, in.top + 16 + self.panel.bounds.size.height / 2);
     if (!self.stick.tracking) self.stick.frame = CGRectMake(in.left + 40, H - in.bottom - sz - 30, sz, sz);
     for (NSUInteger i = 0; i < self.buttons.count; i++) {       // offsets are from the bottom-right corner
         CGPoint o = self.offsets[i].CGPointValue;
@@ -563,17 +658,31 @@ static RTActionButton *action(NSString *title, ActKind kind, int code, int arg, 
 static void release_latched(void) {   // main thread: leaving gameplay lets go of a held ALT FIRE
     for (RTActionButton *b in ((RTControlsView *)g_controls).buttons) if (b.armed || b.downAt) { b.armed = NO; b.downAt = 0; mouse_button(atomic_load(&g_key_hwnd), 2, 0); }
 }
+// Controls show in gameplay. With a game controller connected only GYRO and SENS stay (the phone's gyro still aims, e.g. with the
+// phone clipped to the controller); the stick, the other buttons and edit mode are hidden and the left half no longer catches touches.
+static void update_controls_visibility(void) {
+    RTControlsView *v = (RTControlsView *)g_controls;
+    BOOL hide = atomic_load(&g_cursor_vis);
+    v.hidden = hide;
+    for (RTActionButton *b in v.buttons) b.hidden = g_pad_present && b.kind != ACT_CUSTOM;
+    v.stick.hidden = g_pad_present;
+    v.gear.hidden = g_pad_present || v.editing;
+    if (hide || g_pad_present) release_latched();
+}
 static void build_controls(void) {
     RTControlsView *v = [RTControlsView new];
     v.translatesAutoresizingMaskIntoConstraints = NO; v.hidden = YES;
+    { NSUserDefaults *d = NSUserDefaults.standardUserDefaults; if ([d objectForKey:@"ctlAlpha"]) g_ctl_alpha = fmax(0.15, fmin(1.0, [d doubleForKey:@"ctlAlpha"])); }
+    v.content = [UIView new]; v.content.alpha = g_ctl_alpha; [v addSubview:v.content];
     v.stick = [[RTStick alloc] initWithFrame:CGRectMake(0, 0, 150, 150)];
     v.stick.userInteractionEnabled = NO; v.stick.alpha = 0.55;   // resting hint; the controls view drives it
-    [v addSubview:v.stick];
+    [v.content addSubview:v.stick];
     struct { const char *t; ActKind k; int code, arg; CGFloat size, x, y; } defs[] = {
         {"FIRE", ACT_MOUSE, 1, 0, 104, 95, 95},
         {"ALT\nFIRE", ACT_MOUSE, 2, 0, 66, 60, 215},
         {"JUMP", ACT_KEY, 49, 0, 74, 205, 62},
         {"USE\nEQUIP", ACT_MOUSE, 4, 0, 66, 300, 62},
+        {"CROUCH", ACT_KEY, 8, 0, 58, 140, 215},   // C
         {"USE", ACT_KEY, 14, 0, 58, 175, 150},
         {"MELEE", ACT_KEY, 3, 0, 58, 245, 150},
         {"CHAIN\nSAW", ACT_KEY, 5, 0, 58, 315, 150},
@@ -581,6 +690,7 @@ static void build_controls(void) {
         {"NEXT\nEQUIP", ACT_KEY, 122, 0, 58, 385, 150},
         {"WPN \u25B2", ACT_WHEEL, 0, 120, 52, 45, 305},
         {"WPN \u25BC", ACT_WHEEL, 0, -120, 52, 45, 365},
+        {"SWITCH\nMODE", ACT_KEY, 15, 0, 52, 105, 335},   // R
         {"SENS\n1.0x", ACT_CUSTOM, 0, 0, 52, 45, 425},
         {"GYRO\noff", ACT_CUSTOM, 1, 0, 52, 45, 485},
     };
@@ -612,9 +722,14 @@ static void build_controls(void) {
                 };
             }
         }
-        [v addSubview:b]; [bs addObject:b]; [os addObject:[NSValue valueWithCGPoint:CGPointMake(defs[i].x, defs[i].y)]];
+        [v.content addSubview:b]; [bs addObject:b]; [os addObject:[NSValue valueWithCGPoint:CGPointMake(defs[i].x, defs[i].y)]];
     }
-    v.buttons = bs; v.offsets = os;
+    v.buttons = bs; v.defaultOffsets = os; v.offsets = [os mutableCopy];
+    { NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:@"ctlOffsets"];   // layout from edit mode
+      if (saved.count == os.count) for (NSUInteger i = 0; i < os.count; i++) {
+          NSArray *xy = saved[i];
+          if ([xy isKindOfClass:NSArray.class] && xy.count == 2) v.offsets[i] = [NSValue valueWithCGPoint:CGPointMake([xy[0] doubleValue], [xy[1] doubleValue])]; } }
+    [v makePanel];
     g_controls = v;
     [g_root.view addSubview:v];
     [NSLayoutConstraint activateConstraints:@[
@@ -635,7 +750,7 @@ static void start_gyro(void) {
     [g_motion startDeviceMotionUpdatesToQueue:[NSOperationQueue new] withHandler:^(CMDeviceMotion *m, NSError *err) {
         if (!m) return;
         double dt = lastT ? m.timestamp - lastT : 0; lastT = m.timestamp;
-        if (dt <= 0 || dt > 0.1 || !atomic_load(&g_gyro_on) || g_controls.hidden) return;
+        if (dt <= 0 || dt > 0.1 || !atomic_load(&g_gyro_on) || atomic_load(&g_cursor_vis)) return;
         uint64_t hwnd = atomic_load(&g_key_hwnd); if (!hwnd) return;
         CMRotationRate r = m.rotationRate; CMAcceleration g = m.gravity;
         { static double px, py, pz; static int cnt; static double gx, gy, gz;   // diagnostics: peak rate per axis every 0.5 s
@@ -676,6 +791,31 @@ static void request_high_refresh(void) {
     [g_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 
+// Memory readout at the top of the screen (Settings app > DOOM > "Show memory usage", default on): what iOS counts against the
+// app's limit, and how much is left before iOS kills it. Updated every second.
+static void show_memory_readout(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    if ([d objectForKey:@"show_memory"] && ![d boolForKey:@"show_memory"]) return;
+    UILabel *l = [UILabel new];
+    l.translatesAutoresizingMaskIntoConstraints = NO; l.userInteractionEnabled = NO;
+    l.font = [UIFont monospacedDigitSystemFontOfSize:12 weight:UIFontWeightSemibold];
+    l.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55]; l.textAlignment = NSTextAlignmentCenter;
+    l.layer.zPosition = 1000;   // above the game windows, which are added later
+    [g_root.view addSubview:l];
+    [NSLayoutConstraint activateConstraints:@[
+        [l.topAnchor constraintEqualToAnchor:g_root.view.topAnchor constant:4],
+        [l.centerXAnchor constraintEqualToAnchor:g_root.view.centerXAnchor]]];
+    void (^update)(NSTimer *) = ^(NSTimer *t) {
+        task_vm_info_data_t vi; mach_msg_type_number_t c = TASK_VM_INFO_COUNT;
+        if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&vi, &c) != KERN_SUCCESS) return;
+        double used = vi.phys_footprint / 1048576.0, left = os_proc_available_memory() / 1048576.0;
+        l.text = [NSString stringWithFormat:@"  MEM %.0f MB   FREE %.0f MB  ", used, left];
+        l.textColor = left < 300 ? UIColor.systemRedColor : left < 600 ? UIColor.systemYellowColor : UIColor.whiteColor;
+    };
+    update(nil);
+    [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:update];
+}
+
 // Main thread, at launch: input devices, app activation.
 void gamepad_start(void);
 void cocoa_ios_start(void) {
@@ -684,6 +824,7 @@ void cocoa_ios_start(void) {
     request_high_refresh();
     { NSUserDefaults *d = NSUserDefaults.standardUserDefaults; if ([d objectForKey:@"sens"]) g_sens = [d doubleForKey:@"sens"]; atomic_store(&g_gyro_on, [d boolForKey:@"gyro"]); }
     build_controls();
+    show_memory_readout();
     start_gyro();
     NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
     if (GCKeyboard.coalescedKeyboard) attach_keyboard(GCKeyboard.coalescedKeyboard);
@@ -692,5 +833,8 @@ void cocoa_ios_start(void) {
     [nc addObserverForName:GCMouseDidConnectNotification object:nil queue:nil usingBlock:^(NSNotification *n) { attach_mouse(n.object); }];
     [nc addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { rt_ios_gpu_pause(0); win_from_cocoa(0, WM_ACTIVATEAPP, 1, 0); }];
     [nc addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:nil usingBlock:^(NSNotification *n) { rt_ios_gpu_pause(1); win_from_cocoa(0, WM_ACTIVATEAPP, 0, 0); }];
+    [nc addObserverForName:GCControllerDidConnectNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { pads_changed(); }];
+    [nc addObserverForName:GCControllerDidDisconnectNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { pads_changed(); }];
+    pads_changed();
     gamepad_start();
 }
