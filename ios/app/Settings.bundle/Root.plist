@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>StringsTable</key><string>Root</string>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key><string>PSGroupSpecifier</string>
+			<key>Title</key><string>Startup</string>
+			<key>FooterText</key><string>Skips the logo videos and the press-any-key prompts on loading screens. Takes effect the next time DOOM is opened.</string>
+		</dict>
+		<dict>
+			<key>Type</key><string>PSToggleSwitchSpecifier</string>
+			<key>Title</key><string>Skip intro videos</string>
+			<key>Key</key><string>skip_intro</string>
+			<key>DefaultValue</key><true/>
+		</dict>
+		<dict>
+			<key>Type</key><string>PSGroupSpecifier</string>
+			<key>Title</key><string>Debugging</string>
+			<key>FooterText</key><string>Shows memory used by DOOM and what is left before iOS closes it. Takes effect the next time DOOM is opened.</string>
+		</dict>
+		<dict>
+			<key>Type</key><string>PSToggleSwitchSpecifier</string>
+			<key>Title</key><string>Show memory usage</string>
+			<key>Key</key><string>show_memory</string>
+			<key>DefaultValue</key><true/>
+		</dict>
+	</array>
+</dict>
+</plist>
