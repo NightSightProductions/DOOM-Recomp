@@ -1,8 +1,8 @@
 # DOOM (2016) on Recomp-Framework (framework/, a git submodule): static recompilation to native arm64 macOS.
 #   make gen gen-dll gen-bink   translate DOOMx64vk.exe, superscriptx64.dll and bink2w64.dll
 #   make -j8 boot               build the runtime + translated game
-#   make app                    build/DOOM.app
-#   make kosmickrisp            build the Vulkan driver from Mesa (with the framework's patches)
+#   make shaders                convert the game's shaders to Metal (collected by a run, see below)
+#   make app                    build/DOOM.app, with the shaders
 #   make steam-play             register the app with NightSight Recomp (NSR), the Steam Play tool (needs NotProton)
 FW        = framework
 PYTHON    = .venv/bin/python
@@ -33,7 +33,62 @@ endif
 # the game's DLLs that contain code, translated as modules (rules below)
 EXTRA_LIBS_FORCE = $(BUILD)/libsuperscriptx64.a $(BUILD)/libbink2w64.a
 
+# The native Metal renderer (src/render): the game's Vulkan calls run on Metal 4, with no Vulkan loader or driver
+# (the framework's vulkan.c is left out; any Vulkan command without a native logs once, rn_trap.c).
+EXTRA_LIBS_FORCE += $(BUILD)/librender.a
+
 include $(FW)/recomp.mk
+FW_RT_C := $(filter-out vulkan.c,$(FW_RT_C))
+LDFLAGS += -framework CoreImage -framework ImageIO
+RENDER_SRC = $(wildcard src/render/*.m) $(wildcard src/render/*.c)
+RENDER_OBJ = $(patsubst %,$(BUILD)/render/%.o,$(notdir $(RENDER_SRC)))
+RENDER_HDR = $(wildcard src/render/*.h) $(FW_HDR)
+RENDER_CFLAGS = $(CFLAGS) -O2 -Isrc/render -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable \
+                -Werror=implicit-function-declaration
+$(BUILD)/render/%.m.o: src/render/%.m $(RENDER_HDR)
+	@mkdir -p $(dir $@)
+	$(CC) $(RENDER_CFLAGS) -fobjc-arc -c $< -o $@
+$(BUILD)/render/%.c.o: src/render/%.c $(RENDER_HDR)
+	@mkdir -p $(dir $@)
+	$(CC) $(RENDER_CFLAGS) -c $< -o $@
+$(BUILD)/librender.a: $(RENDER_OBJ)
+	rm -f $@; ar rcs $@ $^
+render: $(BUILD)/librender.a
+.PHONY: render
+
+# Shaders: a run with RT_RN_SHADER_DUMP=1 collects the engine's SPIR-V (or the capture run, scripts/build.sh:
+# RT_RN_SHADER_CAPTURE=<folder>); `make shaders` converts it to Metal source in
+# build/shaders/source (tools/shaders.py), which the app compiles when it starts. SPIRV-Cross's command line
+# tool is built from the framework's copy (framework/third_party/spirv-cross) with clang++ alone, so the build needs
+# nothing beyond Apple's Command Line Tools.
+SPIRV_DIR ?= $(HOME)/Library/Caches/DOOM-recomp-metal/spirv
+SPIRV_CROSS ?= $(BUILD)/spirv-cross/spirv-cross
+SPIRV_CROSS_SRC = main spirv_cfg spirv_cpp spirv_cross spirv_cross_parsed_ir spirv_cross_util spirv_glsl spirv_hlsl \
+                  spirv_msl spirv_parser spirv_reflect
+$(BUILD)/spirv-cross/spirv-cross:
+	@[ -f $(FW)/third_party/spirv-cross/spirv_msl.cpp ] || git -C $(FW) submodule update --init third_party/spirv-cross
+	@mkdir -p $(dir $@)
+	xcrun clang++ -std=c++11 -O2 -I$(FW)/third_party/spirv-cross \
+	    $(foreach f,$(SPIRV_CROSS_SRC),$(FW)/third_party/spirv-cross/$(f).cpp) -o $@
+shaders: $(SPIRV_CROSS)
+	$(PYTHON) -I tools/shaders.py $(SPIRV_DIR) $(BUILD)/shaders --source --spirv-cross $(SPIRV_CROSS)
+.PHONY: shaders
+# The app carries the Metal source in Contents/Resources/shaders_msl (rn_pipeline.m looks there first) and no Vulkan
+# driver; a cold start compiles it once (about a second), macOS keeps the result.
+# It also carries the converter (shaders.py and SPIRV-Cross) in Contents/Resources/shadertools, for a shader the
+# engine creates after the capture run (rn_shader_late, rn_pipeline.m): an app moved away from its source tree
+# still converts it.
+APP_FLAGS += --no-vulkan --resource $(BUILD)/shaders/source=shaders_msl --resource $(BUILD)/shadertools=shadertools
+app: $(BUILD)/shaders/source/manifest.txt $(BUILD)/shadertools/spirv-cross $(BUILD)/shadertools/shaders.py
+$(BUILD)/shadertools/spirv-cross: $(SPIRV_CROSS)
+	@mkdir -p $(dir $@)
+	cp $< $@
+$(BUILD)/shadertools/shaders.py: tools/shaders.py
+	@mkdir -p $(dir $@)
+	cp $< $@
+$(BUILD)/shaders/source/manifest.txt:
+	@echo "no Metal shaders in $(BUILD)/shaders/source: collect them (RT_RN_SHADER_DUMP=1) and run make shaders" >&2; exit 1
+
 # The game synchronizes its threads through integer flags and locks, so float and vector accesses don't need
 # x86 ordering (see the framework README, "Memory ordering")
 GEN_CFLAGS += -DRT_RELAX_FP
