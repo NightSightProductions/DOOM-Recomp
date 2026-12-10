@@ -9,9 +9,8 @@ DOOM (2016) never had a Mac version. DOOM Recomp translates the game's own 64-bi
 executable, function by function, into C and compiles it for arm64, so id Tech 6 runs natively
 on macOS, with no Wine, no Rosetta and no x86 emulation at run time. The engine and game code run
 unchanged; the parts that talked to Windows (windows and input, files, threads, audio, networking,
-Steam) are replaced with native implementations, and the game's Vulkan renderer runs on Metal
-through [KosmicKrisp](https://docs.mesa3d.org/drivers/kosmickrisp.html), Mesa's Vulkan driver for
-Apple GPUs.
+Steam) are replaced with native implementations, and the game's Vulkan calls run on a native Metal
+renderer, with no Vulkan driver in between ([docs/metal-renderer.md](docs/metal-renderer.md)).
 
 This is an unofficial community project. It is not affiliated with or endorsed by id Software,
 Bethesda or ZeniMax. **You need your own copy of the game**: none of the game's code or data files
@@ -96,10 +95,12 @@ NightSightProductions' static recompiler, included as the `framework/` submodule
   - The framework's runtime (`framework/runtime/`) is what the translated code runs on: the CPU state,
     threads, fibers and synchronization, and re-implementations of the Windows APIs the game imports:
     kernel32, user32 windows and messages on AppKit, files, DirectInput, WASAPI and XAudio2 on
-    CoreAudio, WinHTTP on NSURLSession, sockets, bcrypt, Vulkan on KosmicKrisp, and a Steam layer that
+    CoreAudio, WinHTTP on NSURLSession, sockets, bcrypt, and a Steam layer that
     bridges to the Steam for Mac client.
   - This repository holds what is specific to DOOM:
     - `src/game.c`: the game's settings for the runtime (executable, folders, Steam app ID, save sync);
+    - `src/render/`: the native Metal renderer, which implements the Vulkan 1.0 calls the game makes on
+      Metal 4, and `tools/shaders.py`, which converts the game's shaders to Metal;
     - `src/cloud_doom.c`: with NSR, saves in the folder Steam syncs with Windows (see Steam Play above);
     - `src/native_idtech.c` and `tools/native.txt`: hot routines inside the executable replaced with
       native code (memcpy/memset/strlen, zlib's `inflate_fast`, id Tech's string compares);
@@ -107,8 +108,8 @@ NightSightProductions' static recompiler, included as the `framework/` submodule
     - `tools/native_gog.txt` and `tools/patches_gog.txt`: the same for the GOG release, a different
       build of the executable (the Makefile picks the set by the executable's SHA-256);
     - the installer, Steam shortcut and save import tools.
-  - KosmicKrisp is built from Mesa source (`make kosmickrisp`, with the framework's patches) because
-    the id Tech workarounds it needs are not in a release yet; the installer ships it prebuilt.
+  - The game's shaders are collected from your copy of the game during the build (the game is started
+    once, for about 15 seconds) and converted to Metal with SPIRV-Cross.
   - The build happens on your machine from your copy of the game, and the app loads the game's data
     from your installation at run time.
 
@@ -124,16 +125,16 @@ from the game and **must not be redistributed**; the repository is set up so tha
 The DOOM logo and screenshots are shown only to identify the game; the logo is a trademark of its respective
 owners.
 
-Third-party components: the Khronos Vulkan headers (`framework/third_party/vulkan`, Apache-2.0 OR MIT); the
-installer's prebuilt KosmicKrisp driver (Mesa, MIT) and Vulkan loader (Khronos, Apache-2.0).
+Third-party components: the Khronos Vulkan headers (`framework/third_party/vulkan`, Apache-2.0 OR MIT) and
+SPIRV-Cross (`framework/third_party/spirv-cross`, Apache-2.0).
 
 ## Features
 
 **DOOM Recomp** provides:
   - Native Apple Silicon (arm64) build of the original Windows release, with the original engine code
   - The full campaign, with Bink cutscenes, music and sound
-  - Vulkan rendering on Metal through KosmicKrisp, with emulated fullscreen resolutions, windowed
-    mode and adaptive vsync
+  - Native Metal rendering with no Vulkan driver, emulated fullscreen resolutions, windowed mode and
+    vsync
   - Keyboard, mouse and game controller input
   - Multiplayer and SnapMap
   - Steam and Bethesda.net online services through the Steam for Mac client
@@ -162,7 +163,7 @@ The log is replaced every time the game starts.
 |-------------|--------------------------------|
 | Min Version | macOS 26, Apple Silicon (M1 or later) |
 
-Note: only macOS 27 on an M5 has been tested so far.
+Note: the Metal renderer has been tested on an M3 Pro with macOS 26 and 27 so far.
 
 Note: Intel Macs are not supported.
 
@@ -177,29 +178,22 @@ Note: Intel Macs are not supported.
 The build downloads two Python packages, [Capstone](https://www.capstone-engine.org) 5.0.6 and
 [LIEF](https://lief.re) 0.16.6, into a local `.venv` folder.
 
-Building KosmicKrisp yourself (`make kosmickrisp`) additionally needs Homebrew's `llvm`, `libclc`,
-`spirv-llvm-translator`, `meson` and `ninja`, and the [Vulkan SDK](https://vulkan.lunarg.com) for its
-static SPIRV-Tools.
-
 ## Build Instructions
 
   1. Clone the repository:
 
      `git clone https://github.com/NightSightProductions/DOOM-Recomp.git`
 
-  2. Build the Vulkan driver (once, and whenever you want a newer Mesa):
-
-     `make kosmickrisp`
-
-  3. Build the game from your copy (the usual CrossOver and Whisky Steam and GOG locations are searched
+  2. Build the game from your copy (the usual CrossOver and Whisky Steam and GOG locations are searched
      if no path is given):
 
      `scripts/build.sh "/path/to/steamapps/common/DOOM"` (or the GOG folder with `DOOMx64vk.exe`)
 
      This verifies the game files, translates them (`make gen gen-dll gen-bink`), compiles them
-     (`make boot`) and creates `build/DOOM.app` (`make app`), using the game's own icon from your install.
+     (`make boot`), collects and converts the game's shaders (`make shaders`) and creates
+     `build/DOOM.app` (`make app`), using the game's own icon from your install.
 
-  4. Run it:
+  3. Run it:
 
      `open build/DOOM.app`
 
@@ -210,7 +204,7 @@ static SPIRV-Tools.
      Any arguments after the game folder are passed to the game. The retail game has no `map` command,
      so levels are loaded from the menu.
 
-  5. To build the installer disk image, run:
+  4. To build the installer disk image, run:
 
      `setup/macos/build_installer.sh`
 
@@ -222,9 +216,6 @@ These environment variables are read by the game when started from a terminal:
 |----------|--------|
 | `RT_STRICT=1` | Stop on any call into a Windows function that is not implemented, instead of logging it |
 | `RT_WATCHDOG=secs` | Print what every guest thread is doing when the game stops making progress |
-| `RT_FPS=1` | Log the frame rate and worst frame time every 5 seconds |
-| `RT_SCREENSHOT=n`, `RT_SCREENSHOT_FILE=path.ppm` | Save the image of frame *n* |
-| `RT_QUERY_STATS=1` | Log Vulkan query activity and driver time |
 | `RT_HTTP_TRACE=1` | Log every HTTP exchange with online services in full |
 | `RT_NO_HTTP=1` | Run as if WinHTTP were unavailable |
 | `DOOM_STEAM_OFFLINE=1` | Do not connect to Steam |
@@ -234,12 +225,18 @@ These environment variables are read by the game when started from a terminal:
 | `RT_GPU_CAPTURE=secs` | Save a Metal GPU capture of one frame, *secs* seconds after launch, to `~/Library/Application Support/doom-recomp/debug/frame.gputrace` (opens in Xcode) |
 | `MTL_HUD_ENABLED=1` | Apple's Metal performance HUD |
 
+The renderer logs the frame rate every 600 frames; its own switches are listed in
+[docs/metal-renderer.md](docs/metal-renderer.md).
+
 Profiling works with Instruments: Time Profiler for the CPU, where every translated function is named
 `F_<address>` after its address in the original executable, and Metal System Trace for the GPU.
 
 ## Acknowledgements
 
-  * [KosmicKrisp](https://docs.mesa3d.org/drivers/kosmickrisp.html) and the Mesa project, for Vulkan on
-    Apple GPUs, and its developers for the id Tech depth-bounds workaround
+  * [DOOM Eternal Recomp](https://github.com/NightSightProductions/DOOM-Eternal-Recomp)'s native Metal
+    renderer, which this one started from
+  * [KosmicKrisp](https://docs.mesa3d.org/drivers/kosmickrisp.html) and the Mesa project, which this port
+    rendered on before it had its own renderer, and its developers for the id Tech depth-bounds workaround
+  * [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross), for converting the game's shaders to Metal
   * [Capstone](https://www.capstone-engine.org) and [LIEF](https://lief.re), used by the translator
-  * The Khronos Group, for the Vulkan headers and loader
+  * The Khronos Group, for the Vulkan headers

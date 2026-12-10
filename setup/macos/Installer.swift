@@ -4,8 +4,8 @@
 //
 // Unlike a normal installer it carries no game: it carries this project's source
 // (Contents/Resources/source) and builds the game from the user's own copy of
-// DOOM (2016), by running scripts/build.sh in a work folder. The KosmicKrisp Vulkan driver (built from
-// Mesa source) comes prebuilt in source/prebuilt/kosmickrisp.
+// DOOM (2016), by running scripts/build.sh in a work folder. The game's shaders come from that copy too:
+// build.sh collects them and converts them to Metal for the native renderer.
 //
 // build_installer.sh compiles this into "Install DOOM Recomp.app".
 

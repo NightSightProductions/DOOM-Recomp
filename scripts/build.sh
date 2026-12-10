@@ -12,6 +12,9 @@
 # the first time (two Python packages, Capstone and LIEF, are downloaded into .venv).
 #
 # Progress lines start with "==> [n/6]" so the installer can follow along.
+#
+# The game's shaders come from your copy of the game too: the game is started once, for about 15 seconds, to
+# collect them, and they are converted to Metal source for the native Metal renderer.
 
 set -euo pipefail
 
@@ -90,13 +93,22 @@ step 5 "Compiling (this takes several minutes)"
 make -s -j"$(sysctl -n hw.ncpu)" boot
 
 step 6 "Packaging the app"
-# The KosmicKrisp Vulkan driver: prebuilt in the installer (prebuilt/kosmickrisp), or built from Mesa
-# source with `make kosmickrisp` (needs Homebrew's llvm, libclc and spirv-llvm-translator).
-if [[ -d "$ROOT/prebuilt/kosmickrisp" ]]; then
-    rm -rf build/kosmickrisp && cp -R "$ROOT/prebuilt/kosmickrisp" build/kosmickrisp
-elif [[ ! -d build/kosmickrisp ]]; then
-    echo "note: no prebuilt KosmicKrisp; the app will use a system install (/usr/local/share/vulkan/icd.d)"
-fi
+# The shaders: the game creates all of them as it starts. The capture run opens the game's window, draws
+# nothing, and quits by itself once no new shader has come for a while (exit status 3: it gave up waiting).
+echo "    collecting the game's shaders (the game's window opens for a few seconds)"
+rm -rf build/spirv
+status=0
+RT_RN_SHADER_CAPTURE="$ROOT/build/spirv" build/boot orig.exe "$GAME" +com_skipIntroVideo 1 >/dev/null 2>&1 &
+pid=$!
+( sleep 420; kill -9 "$pid" 2>/dev/null ) &   # a run that hangs before its first shader never quits by itself
+watchdog=$!
+wait "$pid" || status=$?
+kill "$watchdog" 2>/dev/null || true
+count=$(ls build/spirv 2>/dev/null | grep -c '\.spv$' || true)
+[[ $status -eq 0 ]] || echo "note: the shader capture ended with status $status after $count shaders"
+[[ $count -gt 0 ]] || die "no shaders were collected from the game"
+echo "    converting $count shaders to Metal"
+make -s shaders SPIRV_DIR="$ROOT/build/spirv"
 make -s app
 # remember the game folder, so the app does not have to ask
 mkdir -p "$HOME/Library/Application Support/doom-recomp"

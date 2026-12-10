@@ -5,13 +5,13 @@
 #   DOOM-Recomp-macOS.dmg
 #     Install DOOM Recomp.app   installer wizard (Installer.swift) carrying
 #       source/                 this project's source, including the framework submodule (git ls-files --recurse-submodules) - no game files
-#       source/prebuilt/kosmickrisp   the KosmicKrisp Vulkan driver built from Mesa (make kosmickrisp)
 #     License.txt
 #
 # The installer builds the game on the user's Mac from their own copy of DOOM (2016),
-# by running scripts/build.sh.
+# by running scripts/build.sh, which also collects the game's shaders and converts them to Metal (no game
+# shaders are in the installer either).
 #
-# Requirements: Xcode Command Line Tools (swiftc, git) and build/kosmickrisp (run `make kosmickrisp`).
+# Requirements: Xcode Command Line Tools (swiftc, git).
 # Usage: setup/macos/build_installer.sh [output dir]
 
 set -euo pipefail
@@ -20,7 +20,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SETUP="${ROOT}/setup/macos"
 OUT="${1:-${ROOT}/build-macos-dist}"
 STAGE="${OUT}/stage"
-MIN_MACOS="26.0"   # the runtime and KosmicKrisp need a current macOS
+MIN_MACOS="26.0"   # the runtime and the Metal renderer (Metal 4) need a current macOS
 
 APP_NAME="DOOM Recomp"
 INSTALLER="${STAGE}/dmg/Install ${APP_NAME}.app"
@@ -29,7 +29,6 @@ DMG="${OUT}/DOOM-Recomp-macOS.dmg"
 die() { echo "error: $*" >&2; exit 1; }
 
 git -C "${ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "run this from a git checkout"
-[[ -f "${ROOT}/build/kosmickrisp/kosmickrisp_icd.json" ]] || die "build/kosmickrisp is missing: run 'make kosmickrisp' first"
 VERSION="$(git -C "${ROOT}" describe --tags --always 2>/dev/null || echo 1.0)"
 VERSION="${VERSION#v}"
 
@@ -38,15 +37,14 @@ mkdir -p "${INSTALLER}/Contents/MacOS" "${INSTALLER}/Contents/Resources/source"
 
 # Only tracked files: the repository never contains game code or data.
 # The framework's own submodules (third_party/dxvk, ffmpeg, ...) are for its win32 target and are listed as bare
-# folders when not checked out: DOOM doesn't build them, so they are left out.
+# folders when not checked out: DOOM doesn't build them, so they are left out. SPIRV-Cross is the exception: the
+# user's build converts the game's shaders with it, so it is checked out here and goes in.
+git -C "${ROOT}/framework" submodule update --init third_party/spirv-cross
 (cd "${ROOT}" && git ls-files --recurse-submodules | grep -v "^docs/" | while read -r f; do
     [[ -d "$f" ]] && continue
     mkdir -p "${INSTALLER}/Contents/Resources/source/$(dirname "$f")"
     cp -p "$f" "${INSTALLER}/Contents/Resources/source/$f"
 done)
-# The prebuilt Vulkan driver (open source: Mesa, MIT; the Khronos loader, Apache-2.0)
-mkdir -p "${INSTALLER}/Contents/Resources/source/prebuilt"
-cp -R "${ROOT}/build/kosmickrisp" "${INSTALLER}/Contents/Resources/source/prebuilt/kosmickrisp"
 
 sed -e "s/@VERSION@/${VERSION}/g" -e "s/@MIN_MACOS@/${MIN_MACOS}/g" "${SETUP}/InstallerInfo.plist" > "${INSTALLER}/Contents/Info.plist"
 xcrun swiftc -O -swift-version 5 -target "arm64-apple-macos${MIN_MACOS}" "${SETUP}/Installer.swift" -o "${INSTALLER}/Contents/MacOS/installer"
