@@ -1,6 +1,6 @@
 # Whitelist: ignore everything, then allow only this project's own code.
 # Never commit gen*/ (code generated from the game), orig.exe / orig_*.dll (links to your game files),
-# build output, game data, external/ (the Mesa checkout) or prebuilt/ (the installer's driver copy).
+# build output or game data.
 /*
 !/.gitignore
 !/.gitmodules
@@ -23,6 +23,5 @@
 !/tools/patches_gog.txt
 !/tools/vk_names.py
 !/tools/shaders.py
-!/tests/
 .DS_Store
 __pycache__/
