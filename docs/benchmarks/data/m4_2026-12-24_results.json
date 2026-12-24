@@ -1,0 +1,2425 @@
+{
+  "date": "2026-12-24",
+  "hardware": {
+    "machine": "Apple M4 Mac mini (10-core GPU, 16 GiB unified memory)",
+    "os": "macOS 27.3.1 (Build 26C91, SDK 27.3, Metal 4)",
+    "display": "1920x1080 @ 60.00 Hz"
+  },
+  "software": {
+    "doom_recomp_base_commit": "89546e9d9f38826052cea94bfa0afd82b21948d7",
+    "recomp_framework_commit": "480b34a5f152b5fe9e796368ee479f5d0610a162",
+    "mesa_commit": "cad5ef5553b83009f6e5c805011b653bd72a46db",
+    "hedgehogwsi_ref": "v0.6.1",
+    "hedgehogwsi_commit": "3a9cd14c1d65754444fe4e315c40156b66e41ec3",
+    "deployment_target": "macOS 26.0",
+    "vulkan_loader_sha256": "6453921b5e0562364d60a4d742fb2db12c3e4e8c2ac2fb6d5938b6453a644208",
+    "stock_driver_sha256": "ae9d0a38dc67109ee2efdcc0e93933aeda7d50d8edd7ece136e8e663e331d232",
+    "hedgehog_driver_sha256": "99f7abae43300fd886f6ceab847654660564fe36a50fba6f071833323cafb065",
+    "game_edition": "GOG (DOOMx64vk.exe SHA-256 verified)",
+    "game_scene": "Campaign Level 1: The UAC (game/sp/intro/intro), default High-class local settings"
+  },
+  "validation": {
+    "m4_wsi_torture_mtl_debug_layer": {
+      "stock": "PASS (IMM max=3, 0 Metal API validation errors)",
+      "stock_legacy": "PASS (IMM max=3, 0 Metal API validation errors)",
+      "hedgehog_default": "PASS (IMM max=3, confirms default false)",
+      "hedgehog_off": "PASS (IMM max=3, 0 Metal API validation errors)",
+      "hedgehog_on": "PASS (IMM max=8, 0 Metal API validation errors)",
+      "hedgehog_on_legacy": "PASS (IMM max=3, confirms MESA_KK_LEGACY_PRESENT fallback)"
+    },
+    "two_image_doom_style_mtl_debug_layer": {
+      "hedgehog_on": "PASS (8 resizes x 40 frames = 320 frames, exact imageCount=2, 0 errors)",
+      "hedgehog_on_legacy": "PASS (8 resizes x 40 frames = 320 frames, exact imageCount=2, 0 errors)"
+    }
+  },
+  "doom_uac_summary": {
+    "uac_1080p_imm": {
+      "stock": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 72.49,
+        "steady_median_fps": 74.8,
+        "steady_min_fps": 59.5,
+        "steady_max_fps": 83.8,
+        "steady_median_avg_ms": 13.36,
+        "steady_median_worst_ms": 16.27,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 27.1,
+            "fps_min": 27.0,
+            "fps_max": 27.2,
+            "worst_ms_median": 49.91
+          },
+          {
+            "window": 2,
+            "fps_median": 47.6,
+            "fps_min": 47.6,
+            "fps_max": 48.5,
+            "worst_ms_median": 53.46
+          },
+          {
+            "window": 3,
+            "fps_median": 75.5,
+            "fps_min": 75.4,
+            "fps_max": 75.6,
+            "worst_ms_median": 14.08
+          },
+          {
+            "window": 4,
+            "fps_median": 74.8,
+            "fps_min": 74.6,
+            "fps_max": 75.1,
+            "worst_ms_median": 14.65
+          },
+          {
+            "window": 5,
+            "fps_median": 83.5,
+            "fps_min": 83.2,
+            "fps_max": 83.8,
+            "worst_ms_median": 16.27
+          },
+          {
+            "window": 6,
+            "fps_median": 69.2,
+            "fps_min": 68.6,
+            "fps_max": 69.4,
+            "worst_ms_median": 20.45
+          },
+          {
+            "window": 7,
+            "fps_median": 59.5,
+            "fps_min": 59.5,
+            "fps_max": 59.7,
+            "worst_ms_median": 20.1
+          }
+        ]
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 72.52,
+        "steady_median_fps": 75.0,
+        "steady_min_fps": 59.4,
+        "steady_max_fps": 83.5,
+        "steady_median_avg_ms": 13.34,
+        "steady_median_worst_ms": 16.5,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 27.2,
+            "fps_min": 26.7,
+            "fps_max": 27.5,
+            "worst_ms_median": 50.89
+          },
+          {
+            "window": 2,
+            "fps_median": 47.5,
+            "fps_min": 46.8,
+            "fps_max": 47.7,
+            "worst_ms_median": 56.4
+          },
+          {
+            "window": 3,
+            "fps_median": 75.6,
+            "fps_min": 75.3,
+            "fps_max": 75.6,
+            "worst_ms_median": 14.16
+          },
+          {
+            "window": 4,
+            "fps_median": 75.0,
+            "fps_min": 74.5,
+            "fps_max": 75.0,
+            "worst_ms_median": 14.56
+          },
+          {
+            "window": 5,
+            "fps_median": 83.4,
+            "fps_min": 83.0,
+            "fps_max": 83.5,
+            "worst_ms_median": 16.5
+          },
+          {
+            "window": 6,
+            "fps_median": 69.4,
+            "fps_min": 69.3,
+            "fps_max": 69.8,
+            "worst_ms_median": 20.6
+          },
+          {
+            "window": 7,
+            "fps_median": 59.4,
+            "fps_min": 59.4,
+            "fps_max": 59.6,
+            "worst_ms_median": 20.29
+          }
+        ]
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 74.0,
+        "steady_median_fps": 77.2,
+        "steady_min_fps": 60.8,
+        "steady_max_fps": 84.7,
+        "steady_median_avg_ms": 12.95,
+        "steady_median_worst_ms": 16.98,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 30.0,
+            "fps_min": 29.8,
+            "fps_max": 30.2,
+            "worst_ms_median": 44.81
+          },
+          {
+            "window": 2,
+            "fps_median": 52.1,
+            "fps_min": 51.9,
+            "fps_max": 52.3,
+            "worst_ms_median": 54.83
+          },
+          {
+            "window": 3,
+            "fps_median": 78.5,
+            "fps_min": 78.4,
+            "fps_max": 78.6,
+            "worst_ms_median": 15.99
+          },
+          {
+            "window": 4,
+            "fps_median": 77.2,
+            "fps_min": 77.2,
+            "fps_max": 77.3,
+            "worst_ms_median": 16.19
+          },
+          {
+            "window": 5,
+            "fps_median": 84.7,
+            "fps_min": 84.5,
+            "fps_max": 84.7,
+            "worst_ms_median": 16.98
+          },
+          {
+            "window": 6,
+            "fps_median": 68.8,
+            "fps_min": 68.8,
+            "fps_max": 68.9,
+            "worst_ms_median": 25.11
+          },
+          {
+            "window": 7,
+            "fps_median": 60.8,
+            "fps_min": 60.8,
+            "fps_max": 60.8,
+            "worst_ms_median": 24.11
+          }
+        ]
+      }
+    },
+    "uac_720p_imm": {
+      "stock": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 97.73,
+        "steady_median_fps": 99.3,
+        "steady_min_fps": 81.4,
+        "steady_max_fps": 114.7,
+        "steady_median_avg_ms": 10.07,
+        "steady_median_worst_ms": 12.59,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 27.5,
+            "fps_min": 27.4,
+            "fps_max": 27.8,
+            "worst_ms_median": 50.74
+          },
+          {
+            "window": 2,
+            "fps_median": 58.1,
+            "fps_min": 57.1,
+            "fps_max": 58.6,
+            "worst_ms_median": 49.37
+          },
+          {
+            "window": 3,
+            "fps_median": 99.7,
+            "fps_min": 99.4,
+            "fps_max": 99.8,
+            "worst_ms_median": 11.21
+          },
+          {
+            "window": 4,
+            "fps_median": 99.3,
+            "fps_min": 99.2,
+            "fps_max": 99.8,
+            "worst_ms_median": 10.99
+          },
+          {
+            "window": 5,
+            "fps_median": 113.8,
+            "fps_min": 113.7,
+            "fps_max": 114.7,
+            "worst_ms_median": 12.59
+          },
+          {
+            "window": 6,
+            "fps_median": 94.1,
+            "fps_min": 93.9,
+            "fps_max": 94.2,
+            "worst_ms_median": 16.12
+          },
+          {
+            "window": 7,
+            "fps_median": 81.5,
+            "fps_min": 81.4,
+            "fps_max": 81.5,
+            "worst_ms_median": 15.65
+          }
+        ]
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 97.96,
+        "steady_median_fps": 99.7,
+        "steady_min_fps": 81.2,
+        "steady_max_fps": 114.9,
+        "steady_median_avg_ms": 10.03,
+        "steady_median_worst_ms": 12.38,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 27.2,
+            "fps_min": 27.0,
+            "fps_max": 27.3,
+            "worst_ms_median": 50.03
+          },
+          {
+            "window": 2,
+            "fps_median": 58.0,
+            "fps_min": 57.6,
+            "fps_max": 58.9,
+            "worst_ms_median": 54.63
+          },
+          {
+            "window": 3,
+            "fps_median": 99.9,
+            "fps_min": 99.5,
+            "fps_max": 100.0,
+            "worst_ms_median": 11.13
+          },
+          {
+            "window": 4,
+            "fps_median": 99.8,
+            "fps_min": 99.7,
+            "fps_max": 100.0,
+            "worst_ms_median": 10.98
+          },
+          {
+            "window": 5,
+            "fps_median": 114.7,
+            "fps_min": 114.1,
+            "fps_max": 114.9,
+            "worst_ms_median": 12.38
+          },
+          {
+            "window": 6,
+            "fps_median": 94.1,
+            "fps_min": 93.6,
+            "fps_max": 94.5,
+            "worst_ms_median": 16.21
+          },
+          {
+            "window": 7,
+            "fps_median": 81.5,
+            "fps_min": 81.2,
+            "fps_max": 81.9,
+            "worst_ms_median": 15.66
+          }
+        ]
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "steady_windows_total": 15,
+        "steady_mean_fps": 101.24,
+        "steady_median_fps": 100.7,
+        "steady_min_fps": 84.8,
+        "steady_max_fps": 122.8,
+        "steady_median_avg_ms": 9.93,
+        "steady_median_worst_ms": 13.58,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 29.8,
+            "fps_min": 29.5,
+            "fps_max": 30.5,
+            "worst_ms_median": 46.35
+          },
+          {
+            "window": 2,
+            "fps_median": 60.8,
+            "fps_min": 60.6,
+            "fps_max": 64.5,
+            "worst_ms_median": 54.97
+          },
+          {
+            "window": 3,
+            "fps_median": 100.7,
+            "fps_min": 100.4,
+            "fps_max": 100.7,
+            "worst_ms_median": 13.33
+          },
+          {
+            "window": 4,
+            "fps_median": 101.0,
+            "fps_min": 100.9,
+            "fps_max": 101.1,
+            "worst_ms_median": 13.12
+          },
+          {
+            "window": 5,
+            "fps_median": 121.2,
+            "fps_min": 121.1,
+            "fps_max": 122.8,
+            "worst_ms_median": 13.58
+          },
+          {
+            "window": 6,
+            "fps_median": 98.6,
+            "fps_min": 96.4,
+            "fps_max": 98.7,
+            "worst_ms_median": 19.67
+          },
+          {
+            "window": 7,
+            "fps_median": 85.0,
+            "fps_min": 84.8,
+            "fps_max": 85.2,
+            "worst_ms_median": 18.13
+          }
+        ]
+      }
+    },
+    "uac_1080p_adaptive": {
+      "stock": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 59.09,
+        "steady_median_fps": 60.0,
+        "steady_min_fps": 56.8,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.68,
+        "steady_median_worst_ms": 22.36,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 26.75,
+            "fps_min": 26.5,
+            "fps_max": 27.0,
+            "worst_ms_median": 50.48
+          },
+          {
+            "window": 2,
+            "fps_median": 41.95,
+            "fps_min": 41.9,
+            "fps_max": 42.0,
+            "worst_ms_median": 52.55
+          },
+          {
+            "window": 3,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.41
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.21
+          },
+          {
+            "window": 5,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.59
+          },
+          {
+            "window": 6,
+            "fps_median": 56.8,
+            "fps_min": 56.8,
+            "fps_max": 56.8,
+            "worst_ms_median": 22.19
+          },
+          {
+            "window": 7,
+            "fps_median": 58.65,
+            "fps_min": 58.6,
+            "fps_max": 58.7,
+            "worst_ms_median": 21.08
+          }
+        ]
+      },
+      "hedgehog_off": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 59.06,
+        "steady_median_fps": 60.0,
+        "steady_min_fps": 56.6,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.67,
+        "steady_median_worst_ms": 22.06,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 26.7,
+            "fps_min": 26.6,
+            "fps_max": 26.8,
+            "worst_ms_median": 52.88
+          },
+          {
+            "window": 2,
+            "fps_median": 41.9,
+            "fps_min": 41.4,
+            "fps_max": 42.4,
+            "worst_ms_median": 50.55
+          },
+          {
+            "window": 3,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.04
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.05
+          },
+          {
+            "window": 5,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.13
+          },
+          {
+            "window": 6,
+            "fps_median": 56.7,
+            "fps_min": 56.6,
+            "fps_max": 56.8,
+            "worst_ms_median": 22.32
+          },
+          {
+            "window": 7,
+            "fps_median": 58.6,
+            "fps_min": 58.5,
+            "fps_max": 58.7,
+            "worst_ms_median": 20.88
+          }
+        ]
+      },
+      "hedgehog_on": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 59.28,
+        "steady_median_fps": 60.0,
+        "steady_min_fps": 57.0,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.67,
+        "steady_median_worst_ms": 22.43,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 30.0,
+            "fps_min": 29.7,
+            "fps_max": 30.3,
+            "worst_ms_median": 46.86
+          },
+          {
+            "window": 2,
+            "fps_median": 44.15,
+            "fps_min": 43.9,
+            "fps_max": 44.4,
+            "worst_ms_median": 54.94
+          },
+          {
+            "window": 3,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.29
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.21
+          },
+          {
+            "window": 5,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 22.34
+          },
+          {
+            "window": 6,
+            "fps_median": 57.3,
+            "fps_min": 57.0,
+            "fps_max": 57.6,
+            "worst_ms_median": 24.69
+          },
+          {
+            "window": 7,
+            "fps_median": 59.1,
+            "fps_min": 59.0,
+            "fps_max": 59.2,
+            "worst_ms_median": 24.09
+          }
+        ]
+      }
+    },
+    "uac_1080p_fifo": {
+      "stock": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 51.22,
+        "steady_median_fps": 59.0,
+        "steady_min_fps": 30.0,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.95,
+        "steady_median_worst_ms": 33.41,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 20.65,
+            "fps_min": 20.3,
+            "fps_max": 21.0,
+            "worst_ms_median": 69.7
+          },
+          {
+            "window": 2,
+            "fps_median": 34.85,
+            "fps_min": 34.3,
+            "fps_max": 35.4,
+            "worst_ms_median": 64.93
+          },
+          {
+            "window": 3,
+            "fps_median": 59.4,
+            "fps_min": 59.4,
+            "fps_max": 59.4,
+            "worst_ms_median": 33.39
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 16.72
+          },
+          {
+            "window": 5,
+            "fps_median": 59.0,
+            "fps_min": 59.0,
+            "fps_max": 59.0,
+            "worst_ms_median": 33.44
+          },
+          {
+            "window": 6,
+            "fps_median": 47.7,
+            "fps_min": 47.6,
+            "fps_max": 47.8,
+            "worst_ms_median": 33.46
+          },
+          {
+            "window": 7,
+            "fps_median": 30.0,
+            "fps_min": 30.0,
+            "fps_max": 30.0,
+            "worst_ms_median": 33.44
+          }
+        ]
+      },
+      "hedgehog_off": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 51.4,
+        "steady_median_fps": 59.0,
+        "steady_min_fps": 30.0,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.95,
+        "steady_median_worst_ms": 33.39,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 20.2,
+            "fps_min": 19.9,
+            "fps_max": 20.5,
+            "worst_ms_median": 70.2
+          },
+          {
+            "window": 2,
+            "fps_median": 33.1,
+            "fps_min": 32.0,
+            "fps_max": 34.2,
+            "worst_ms_median": 65.76
+          },
+          {
+            "window": 3,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 16.73
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 16.73
+          },
+          {
+            "window": 5,
+            "fps_median": 59.0,
+            "fps_min": 59.0,
+            "fps_max": 59.0,
+            "worst_ms_median": 33.41
+          },
+          {
+            "window": 6,
+            "fps_median": 48.0,
+            "fps_min": 47.4,
+            "fps_max": 48.6,
+            "worst_ms_median": 33.44
+          },
+          {
+            "window": 7,
+            "fps_median": 30.0,
+            "fps_min": 30.0,
+            "fps_max": 30.0,
+            "worst_ms_median": 33.5
+          }
+        ]
+      },
+      "hedgehog_on": {
+        "rounds": 2,
+        "steady_windows_total": 10,
+        "steady_mean_fps": 51.48,
+        "steady_median_fps": 59.0,
+        "steady_min_fps": 30.0,
+        "steady_max_fps": 60.0,
+        "steady_median_avg_ms": 16.95,
+        "steady_median_worst_ms": 33.39,
+        "per_window": [
+          {
+            "window": 1,
+            "fps_median": 20.45,
+            "fps_min": 20.4,
+            "fps_max": 20.5,
+            "worst_ms_median": 65.69
+          },
+          {
+            "window": 2,
+            "fps_median": 33.2,
+            "fps_min": 32.6,
+            "fps_max": 33.8,
+            "worst_ms_median": 64.92
+          },
+          {
+            "window": 3,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 16.73
+          },
+          {
+            "window": 4,
+            "fps_median": 60.0,
+            "fps_min": 60.0,
+            "fps_max": 60.0,
+            "worst_ms_median": 16.72
+          },
+          {
+            "window": 5,
+            "fps_median": 59.0,
+            "fps_min": 59.0,
+            "fps_max": 59.0,
+            "worst_ms_median": 33.39
+          },
+          {
+            "window": 6,
+            "fps_median": 48.4,
+            "fps_min": 48.4,
+            "fps_max": 48.4,
+            "worst_ms_median": 33.42
+          },
+          {
+            "window": 7,
+            "fps_median": 30.0,
+            "fps_min": 30.0,
+            "fps_max": 30.0,
+            "worst_ms_median": 33.49
+          }
+        ]
+      }
+    }
+  },
+  "doom_uac_legacy_fallback": {
+    "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+    "steady_windows": [
+      {
+        "fps": 74.4,
+        "avg_ms": 13.44,
+        "worst_ms": 14.82
+      },
+      {
+        "fps": 73.5,
+        "avg_ms": 13.6,
+        "worst_ms": 14.71
+      },
+      {
+        "fps": 81.6,
+        "avg_ms": 12.25,
+        "worst_ms": 20.27
+      },
+      {
+        "fps": 68.6,
+        "avg_ms": 14.58,
+        "worst_ms": 20.61
+      }
+    ],
+    "steady_median_fps": 73.95,
+    "steady_mean_fps": 74.53
+  },
+  "doom_uac_runs": {
+    "uac_1080p_imm": {
+      "stock": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.2,
+              "avg_ms": 36.72,
+              "worst_ms": 50.14
+            },
+            {
+              "fps": 47.6,
+              "avg_ms": 21.01,
+              "worst_ms": 53.46
+            },
+            {
+              "fps": 75.4,
+              "avg_ms": 13.27,
+              "worst_ms": 14.04
+            },
+            {
+              "fps": 74.6,
+              "avg_ms": 13.4,
+              "worst_ms": 14.37
+            },
+            {
+              "fps": 83.2,
+              "avg_ms": 12.02,
+              "worst_ms": 16.32
+            },
+            {
+              "fps": 69.2,
+              "avg_ms": 14.46,
+              "worst_ms": 20.45
+            },
+            {
+              "fps": 59.5,
+              "avg_ms": 16.81,
+              "worst_ms": 20.1
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.0,
+              "avg_ms": 36.99,
+              "worst_ms": 49.91
+            },
+            {
+              "fps": 47.6,
+              "avg_ms": 21.02,
+              "worst_ms": 61.28
+            },
+            {
+              "fps": 75.5,
+              "avg_ms": 13.24,
+              "worst_ms": 14.08
+            },
+            {
+              "fps": 74.8,
+              "avg_ms": 13.36,
+              "worst_ms": 14.95
+            },
+            {
+              "fps": 83.5,
+              "avg_ms": 11.97,
+              "worst_ms": 16.27
+            },
+            {
+              "fps": 69.4,
+              "avg_ms": 14.41,
+              "worst_ms": 20.43
+            },
+            {
+              "fps": 59.7,
+              "avg_ms": 16.76,
+              "worst_ms": 20.13
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.1,
+              "avg_ms": 36.93,
+              "worst_ms": 48.36
+            },
+            {
+              "fps": 48.5,
+              "avg_ms": 20.62,
+              "worst_ms": 50.75
+            },
+            {
+              "fps": 75.6,
+              "avg_ms": 13.22,
+              "worst_ms": 14.1
+            },
+            {
+              "fps": 75.1,
+              "avg_ms": 13.32,
+              "worst_ms": 14.65
+            },
+            {
+              "fps": 83.8,
+              "avg_ms": 11.93,
+              "worst_ms": 16.26
+            },
+            {
+              "fps": 68.6,
+              "avg_ms": 14.57,
+              "worst_ms": 20.45
+            },
+            {
+              "fps": 59.5,
+              "avg_ms": 16.79,
+              "worst_ms": 19.96
+            }
+          ],
+          "round": 3
+        }
+      ],
+      "hedgehog_off": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.2,
+              "avg_ms": 36.83,
+              "worst_ms": 50.47
+            },
+            {
+              "fps": 47.7,
+              "avg_ms": 20.94,
+              "worst_ms": 51.93
+            },
+            {
+              "fps": 75.3,
+              "avg_ms": 13.28,
+              "worst_ms": 14.16
+            },
+            {
+              "fps": 74.5,
+              "avg_ms": 13.42,
+              "worst_ms": 14.35
+            },
+            {
+              "fps": 83.4,
+              "avg_ms": 11.99,
+              "worst_ms": 16.62
+            },
+            {
+              "fps": 69.4,
+              "avg_ms": 14.41,
+              "worst_ms": 20.25
+            },
+            {
+              "fps": 59.6,
+              "avg_ms": 16.79,
+              "worst_ms": 20.54
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 26.7,
+              "avg_ms": 37.39,
+              "worst_ms": 52.65
+            },
+            {
+              "fps": 46.8,
+              "avg_ms": 21.38,
+              "worst_ms": 56.4
+            },
+            {
+              "fps": 75.6,
+              "avg_ms": 13.23,
+              "worst_ms": 14.14
+            },
+            {
+              "fps": 75.0,
+              "avg_ms": 13.33,
+              "worst_ms": 14.78
+            },
+            {
+              "fps": 83.0,
+              "avg_ms": 12.06,
+              "worst_ms": 16.37
+            },
+            {
+              "fps": 69.8,
+              "avg_ms": 14.33,
+              "worst_ms": 20.6
+            },
+            {
+              "fps": 59.4,
+              "avg_ms": 16.83,
+              "worst_ms": 20.15
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.5,
+              "avg_ms": 36.35,
+              "worst_ms": 50.89
+            },
+            {
+              "fps": 47.5,
+              "avg_ms": 21.04,
+              "worst_ms": 56.83
+            },
+            {
+              "fps": 75.6,
+              "avg_ms": 13.22,
+              "worst_ms": 14.76
+            },
+            {
+              "fps": 75.0,
+              "avg_ms": 13.34,
+              "worst_ms": 14.56
+            },
+            {
+              "fps": 83.5,
+              "avg_ms": 11.98,
+              "worst_ms": 16.5
+            },
+            {
+              "fps": 69.3,
+              "avg_ms": 14.43,
+              "worst_ms": 20.61
+            },
+            {
+              "fps": 59.4,
+              "avg_ms": 16.82,
+              "worst_ms": 20.29
+            }
+          ],
+          "round": 3
+        }
+      ],
+      "hedgehog_on": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 30.2,
+              "avg_ms": 33.13,
+              "worst_ms": 44.81
+            },
+            {
+              "fps": 51.9,
+              "avg_ms": 19.27,
+              "worst_ms": 55.69
+            },
+            {
+              "fps": 78.4,
+              "avg_ms": 12.76,
+              "worst_ms": 15.57
+            },
+            {
+              "fps": 77.2,
+              "avg_ms": 12.95,
+              "worst_ms": 16.25
+            },
+            {
+              "fps": 84.5,
+              "avg_ms": 11.84,
+              "worst_ms": 18.51
+            },
+            {
+              "fps": 68.8,
+              "avg_ms": 14.54,
+              "worst_ms": 25.33
+            },
+            {
+              "fps": 60.8,
+              "avg_ms": 16.45,
+              "worst_ms": 24.08
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 30.0,
+              "avg_ms": 33.38,
+              "worst_ms": 48.3
+            },
+            {
+              "fps": 52.3,
+              "avg_ms": 19.14,
+              "worst_ms": 52.88
+            },
+            {
+              "fps": 78.5,
+              "avg_ms": 12.74,
+              "worst_ms": 15.99
+            },
+            {
+              "fps": 77.2,
+              "avg_ms": 12.95,
+              "worst_ms": 16.19
+            },
+            {
+              "fps": 84.7,
+              "avg_ms": 11.8,
+              "worst_ms": 16.98
+            },
+            {
+              "fps": 68.9,
+              "avg_ms": 14.52,
+              "worst_ms": 25.05
+            },
+            {
+              "fps": 60.8,
+              "avg_ms": 16.44,
+              "worst_ms": 24.11
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 29.8,
+              "avg_ms": 33.53,
+              "worst_ms": 43.39
+            },
+            {
+              "fps": 52.1,
+              "avg_ms": 19.2,
+              "worst_ms": 54.83
+            },
+            {
+              "fps": 78.6,
+              "avg_ms": 12.72,
+              "worst_ms": 16.18
+            },
+            {
+              "fps": 77.3,
+              "avg_ms": 12.94,
+              "worst_ms": 16.11
+            },
+            {
+              "fps": 84.7,
+              "avg_ms": 11.81,
+              "worst_ms": 16.95
+            },
+            {
+              "fps": 68.8,
+              "avg_ms": 14.52,
+              "worst_ms": 25.11
+            },
+            {
+              "fps": 60.8,
+              "avg_ms": 16.46,
+              "worst_ms": 24.45
+            }
+          ],
+          "round": 3
+        }
+      ]
+    },
+    "uac_720p_imm": {
+      "stock": [
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.4,
+              "avg_ms": 36.53,
+              "worst_ms": 50.74
+            },
+            {
+              "fps": 58.6,
+              "avg_ms": 17.07,
+              "worst_ms": 49.37
+            },
+            {
+              "fps": 99.8,
+              "avg_ms": 10.02,
+              "worst_ms": 11.21
+            },
+            {
+              "fps": 99.3,
+              "avg_ms": 10.07,
+              "worst_ms": 11.34
+            },
+            {
+              "fps": 114.7,
+              "avg_ms": 8.72,
+              "worst_ms": 12.53
+            },
+            {
+              "fps": 94.1,
+              "avg_ms": 10.63,
+              "worst_ms": 16.12
+            },
+            {
+              "fps": 81.5,
+              "avg_ms": 12.27,
+              "worst_ms": 15.65
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.8,
+              "avg_ms": 35.98,
+              "worst_ms": 49.21
+            },
+            {
+              "fps": 58.1,
+              "avg_ms": 17.22,
+              "worst_ms": 49.03
+            },
+            {
+              "fps": 99.7,
+              "avg_ms": 10.03,
+              "worst_ms": 11.08
+            },
+            {
+              "fps": 99.8,
+              "avg_ms": 10.02,
+              "worst_ms": 10.93
+            },
+            {
+              "fps": 113.8,
+              "avg_ms": 8.79,
+              "worst_ms": 12.6
+            },
+            {
+              "fps": 93.9,
+              "avg_ms": 10.65,
+              "worst_ms": 15.85
+            },
+            {
+              "fps": 81.5,
+              "avg_ms": 12.27,
+              "worst_ms": 15.73
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.5,
+              "avg_ms": 36.42,
+              "worst_ms": 51.24
+            },
+            {
+              "fps": 57.1,
+              "avg_ms": 17.51,
+              "worst_ms": 56.84
+            },
+            {
+              "fps": 99.4,
+              "avg_ms": 10.06,
+              "worst_ms": 11.51
+            },
+            {
+              "fps": 99.2,
+              "avg_ms": 10.08,
+              "worst_ms": 10.99
+            },
+            {
+              "fps": 113.7,
+              "avg_ms": 8.8,
+              "worst_ms": 12.59
+            },
+            {
+              "fps": 94.2,
+              "avg_ms": 10.62,
+              "worst_ms": 16.25
+            },
+            {
+              "fps": 81.4,
+              "avg_ms": 12.28,
+              "worst_ms": 15.4
+            }
+          ],
+          "round": 3
+        }
+      ],
+      "hedgehog_off": [
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.0,
+              "avg_ms": 37.05,
+              "worst_ms": 50.03
+            },
+            {
+              "fps": 58.0,
+              "avg_ms": 17.26,
+              "worst_ms": 50.69
+            },
+            {
+              "fps": 99.9,
+              "avg_ms": 10.01,
+              "worst_ms": 11.12
+            },
+            {
+              "fps": 99.7,
+              "avg_ms": 10.03,
+              "worst_ms": 10.99
+            },
+            {
+              "fps": 114.7,
+              "avg_ms": 8.72,
+              "worst_ms": 12.55
+            },
+            {
+              "fps": 93.6,
+              "avg_ms": 10.68,
+              "worst_ms": 16.07
+            },
+            {
+              "fps": 81.5,
+              "avg_ms": 12.27,
+              "worst_ms": 15.66
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.2,
+              "avg_ms": 36.79,
+              "worst_ms": 49.4
+            },
+            {
+              "fps": 57.6,
+              "avg_ms": 17.36,
+              "worst_ms": 56.9
+            },
+            {
+              "fps": 100.0,
+              "avg_ms": 10.0,
+              "worst_ms": 11.13
+            },
+            {
+              "fps": 100.0,
+              "avg_ms": 10.0,
+              "worst_ms": 10.98
+            },
+            {
+              "fps": 114.1,
+              "avg_ms": 8.77,
+              "worst_ms": 12.16
+            },
+            {
+              "fps": 94.5,
+              "avg_ms": 10.58,
+              "worst_ms": 16.21
+            },
+            {
+              "fps": 81.9,
+              "avg_ms": 12.22,
+              "worst_ms": 15.6
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 27.3,
+              "avg_ms": 36.65,
+              "worst_ms": 51.53
+            },
+            {
+              "fps": 58.9,
+              "avg_ms": 16.98,
+              "worst_ms": 54.63
+            },
+            {
+              "fps": 99.5,
+              "avg_ms": 10.05,
+              "worst_ms": 11.18
+            },
+            {
+              "fps": 99.8,
+              "avg_ms": 10.02,
+              "worst_ms": 10.94
+            },
+            {
+              "fps": 114.9,
+              "avg_ms": 8.7,
+              "worst_ms": 12.38
+            },
+            {
+              "fps": 94.1,
+              "avg_ms": 10.63,
+              "worst_ms": 16.47
+            },
+            {
+              "fps": 81.2,
+              "avg_ms": 12.31,
+              "worst_ms": 15.66
+            }
+          ],
+          "round": 3
+        }
+      ],
+      "hedgehog_on": [
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 30.5,
+              "avg_ms": 32.82,
+              "worst_ms": 40.52
+            },
+            {
+              "fps": 60.6,
+              "avg_ms": 16.51,
+              "worst_ms": 54.97
+            },
+            {
+              "fps": 100.4,
+              "avg_ms": 9.96,
+              "worst_ms": 13.33
+            },
+            {
+              "fps": 100.9,
+              "avg_ms": 9.91,
+              "worst_ms": 13.11
+            },
+            {
+              "fps": 121.2,
+              "avg_ms": 8.25,
+              "worst_ms": 13.25
+            },
+            {
+              "fps": 98.7,
+              "avg_ms": 10.13,
+              "worst_ms": 19.24
+            },
+            {
+              "fps": 85.2,
+              "avg_ms": 11.74,
+              "worst_ms": 19.04
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 29.8,
+              "avg_ms": 33.59,
+              "worst_ms": 46.35
+            },
+            {
+              "fps": 60.8,
+              "avg_ms": 16.46,
+              "worst_ms": 56.77
+            },
+            {
+              "fps": 100.7,
+              "avg_ms": 9.93,
+              "worst_ms": 13.12
+            },
+            {
+              "fps": 101.0,
+              "avg_ms": 9.9,
+              "worst_ms": 13.29
+            },
+            {
+              "fps": 121.1,
+              "avg_ms": 8.26,
+              "worst_ms": 13.93
+            },
+            {
+              "fps": 98.6,
+              "avg_ms": 10.14,
+              "worst_ms": 19.67
+            },
+            {
+              "fps": 85.0,
+              "avg_ms": 11.76,
+              "worst_ms": 18.13
+            }
+          ],
+          "round": 2
+        },
+        {
+          "swapchain": "1280x720, 2 images, format 44, present mode 0",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 29.5,
+              "avg_ms": 33.88,
+              "worst_ms": 51.19
+            },
+            {
+              "fps": 64.5,
+              "avg_ms": 15.51,
+              "worst_ms": 53.99
+            },
+            {
+              "fps": 100.7,
+              "avg_ms": 9.93,
+              "worst_ms": 13.4
+            },
+            {
+              "fps": 101.1,
+              "avg_ms": 9.89,
+              "worst_ms": 13.12
+            },
+            {
+              "fps": 122.8,
+              "avg_ms": 8.15,
+              "worst_ms": 13.58
+            },
+            {
+              "fps": 96.4,
+              "avg_ms": 10.38,
+              "worst_ms": 19.8
+            },
+            {
+              "fps": 84.8,
+              "avg_ms": 11.79,
+              "worst_ms": 18.13
+            }
+          ],
+          "round": 3
+        }
+      ]
+    },
+    "uac_1080p_adaptive": {
+      "stock": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 26.5,
+              "avg_ms": 37.78,
+              "worst_ms": 49.56
+            },
+            {
+              "fps": 42.0,
+              "avg_ms": 23.82,
+              "worst_ms": 53.1
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.45
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.56
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.68,
+              "worst_ms": 22.54
+            },
+            {
+              "fps": 56.8,
+              "avg_ms": 17.61,
+              "worst_ms": 22.01
+            },
+            {
+              "fps": 58.6,
+              "avg_ms": 17.06,
+              "worst_ms": 20.89
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 27.0,
+              "avg_ms": 37.09,
+              "worst_ms": 51.39
+            },
+            {
+              "fps": 41.9,
+              "avg_ms": 23.87,
+              "worst_ms": 52.01
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.36
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 21.87
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.64
+            },
+            {
+              "fps": 56.8,
+              "avg_ms": 17.61,
+              "worst_ms": 22.36
+            },
+            {
+              "fps": 58.7,
+              "avg_ms": 17.04,
+              "worst_ms": 21.27
+            }
+          ],
+          "round": 2
+        }
+      ],
+      "hedgehog_off": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 26.6,
+              "avg_ms": 37.65,
+              "worst_ms": 51.5
+            },
+            {
+              "fps": 42.4,
+              "avg_ms": 23.61,
+              "worst_ms": 49.63
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.0
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 21.97
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.22
+            },
+            {
+              "fps": 56.6,
+              "avg_ms": 17.65,
+              "worst_ms": 22.17
+            },
+            {
+              "fps": 58.7,
+              "avg_ms": 17.02,
+              "worst_ms": 21.49
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 26.8,
+              "avg_ms": 37.38,
+              "worst_ms": 54.26
+            },
+            {
+              "fps": 41.4,
+              "avg_ms": 24.17,
+              "worst_ms": 51.47
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.07
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.12
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.05
+            },
+            {
+              "fps": 56.8,
+              "avg_ms": 17.61,
+              "worst_ms": 22.46
+            },
+            {
+              "fps": 58.5,
+              "avg_ms": 17.1,
+              "worst_ms": 20.26
+            }
+          ],
+          "round": 2
+        }
+      ],
+      "hedgehog_on": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 30.3,
+              "avg_ms": 32.95,
+              "worst_ms": 46.73
+            },
+            {
+              "fps": 44.4,
+              "avg_ms": 22.55,
+              "worst_ms": 55.22
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.16
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.34
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.66,
+              "worst_ms": 22.44
+            },
+            {
+              "fps": 57.0,
+              "avg_ms": 17.54,
+              "worst_ms": 24.76
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.94,
+              "worst_ms": 24.61
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 0",
+          "adaptive_vsync": true,
+          "post_load_windows": [
+            {
+              "fps": 29.7,
+              "avg_ms": 33.68,
+              "worst_ms": 46.99
+            },
+            {
+              "fps": 43.9,
+              "avg_ms": 22.8,
+              "worst_ms": 54.65
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.65,
+              "worst_ms": 22.41
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.08
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 22.25
+            },
+            {
+              "fps": 57.6,
+              "avg_ms": 17.35,
+              "worst_ms": 24.62
+            },
+            {
+              "fps": 59.2,
+              "avg_ms": 16.89,
+              "worst_ms": 23.56
+            }
+          ],
+          "round": 2
+        }
+      ]
+    },
+    "uac_1080p_fifo": {
+      "stock": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 21.0,
+              "avg_ms": 47.52,
+              "worst_ms": 65.3
+            },
+            {
+              "fps": 34.3,
+              "avg_ms": 29.13,
+              "worst_ms": 64.87
+            },
+            {
+              "fps": 59.4,
+              "avg_ms": 16.84,
+              "worst_ms": 33.38
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.71
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.41
+            },
+            {
+              "fps": 47.8,
+              "avg_ms": 20.92,
+              "worst_ms": 33.46
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.46
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 20.3,
+              "avg_ms": 49.3,
+              "worst_ms": 74.11
+            },
+            {
+              "fps": 35.4,
+              "avg_ms": 28.29,
+              "worst_ms": 64.98
+            },
+            {
+              "fps": 59.4,
+              "avg_ms": 16.83,
+              "worst_ms": 33.39
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.73
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.47
+            },
+            {
+              "fps": 47.6,
+              "avg_ms": 20.99,
+              "worst_ms": 33.46
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.41
+            }
+          ],
+          "round": 2
+        }
+      ],
+      "hedgehog_off": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 20.5,
+              "avg_ms": 48.66,
+              "worst_ms": 70.69
+            },
+            {
+              "fps": 34.2,
+              "avg_ms": 29.27,
+              "worst_ms": 66.78
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.73
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.72
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.43
+            },
+            {
+              "fps": 47.4,
+              "avg_ms": 21.1,
+              "worst_ms": 33.41
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.5
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 19.9,
+              "avg_ms": 50.15,
+              "worst_ms": 69.72
+            },
+            {
+              "fps": 32.0,
+              "avg_ms": 31.26,
+              "worst_ms": 64.74
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.74
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.75
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.38
+            },
+            {
+              "fps": 48.6,
+              "avg_ms": 20.56,
+              "worst_ms": 33.47
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.49
+            }
+          ],
+          "round": 2
+        }
+      ],
+      "hedgehog_on": [
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 20.4,
+              "avg_ms": 49.09,
+              "worst_ms": 67.21
+            },
+            {
+              "fps": 32.6,
+              "avg_ms": 30.71,
+              "worst_ms": 65.86
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.72
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.71
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.38
+            },
+            {
+              "fps": 48.4,
+              "avg_ms": 20.66,
+              "worst_ms": 33.41
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.51
+            }
+          ],
+          "round": 1
+        },
+        {
+          "swapchain": "1920x1080, 2 images, format 44, present mode 2",
+          "adaptive_vsync": false,
+          "post_load_windows": [
+            {
+              "fps": 20.5,
+              "avg_ms": 48.8,
+              "worst_ms": 64.18
+            },
+            {
+              "fps": 33.8,
+              "avg_ms": 29.62,
+              "worst_ms": 63.98
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.73
+            },
+            {
+              "fps": 60.0,
+              "avg_ms": 16.67,
+              "worst_ms": 16.73
+            },
+            {
+              "fps": 59.0,
+              "avg_ms": 16.95,
+              "worst_ms": 33.4
+            },
+            {
+              "fps": 48.4,
+              "avg_ms": 20.65,
+              "worst_ms": 33.43
+            },
+            {
+              "fps": 30.0,
+              "avg_ms": 33.33,
+              "worst_ms": 33.48
+            }
+          ],
+          "round": 2
+        }
+      ]
+    }
+  },
+  "synthetic_vulkan_summary": {
+    "win_720p_f1": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 540.01,
+        "fps_min": 539.98,
+        "fps_max": 540.07,
+        "low1_fps_median": 335.8,
+        "p50_ms_median": 1.523,
+        "p95_ms_median": 2.86,
+        "p99_ms_median": 2.931,
+        "max_ms_median": 3.136,
+        "acquire_mean_ms_median": 1.19,
+        "submit_mean_ms_median": 0.017,
+        "present_mean_ms_median": 0.07
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 539.89,
+        "fps_min": 539.72,
+        "fps_max": 539.95,
+        "low1_fps_median": 335.0,
+        "p50_ms_median": 1.524,
+        "p95_ms_median": 2.862,
+        "p99_ms_median": 2.932,
+        "max_ms_median": 3.078,
+        "acquire_mean_ms_median": 1.218,
+        "submit_mean_ms_median": 0.016,
+        "present_mean_ms_median": 0.069
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 1336.26,
+        "fps_min": 1333.31,
+        "fps_max": 1336.51,
+        "low1_fps_median": 979.37,
+        "p50_ms_median": 0.742,
+        "p95_ms_median": 0.867,
+        "p99_ms_median": 0.921,
+        "max_ms_median": 1.272,
+        "acquire_mean_ms_median": 0.043,
+        "submit_mean_ms_median": 0.008,
+        "present_mean_ms_median": 0.008
+      },
+      "hedgehog_leg": {
+        "rounds": 1,
+        "fps_median": 537.34,
+        "fps_min": 537.34,
+        "fps_max": 537.34,
+        "low1_fps_median": 335.59,
+        "p50_ms_median": 1.573,
+        "p95_ms_median": 2.784,
+        "p99_ms_median": 2.892,
+        "max_ms_median": 3.227,
+        "acquire_mean_ms_median": 1.163,
+        "submit_mean_ms_median": 0.015,
+        "present_mean_ms_median": 0.076
+      }
+    },
+    "win_1080p_f1": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 505.67,
+        "fps_min": 481.05,
+        "fps_max": 506.82,
+        "low1_fps_median": 336.23,
+        "p50_ms_median": 1.823,
+        "p95_ms_median": 2.816,
+        "p99_ms_median": 2.916,
+        "max_ms_median": 3.094,
+        "acquire_mean_ms_median": 1.224,
+        "submit_mean_ms_median": 0.015,
+        "present_mean_ms_median": 0.052
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 487.52,
+        "fps_min": 480.04,
+        "fps_max": 488.29,
+        "low1_fps_median": 337.63,
+        "p50_ms_median": 1.899,
+        "p95_ms_median": 2.83,
+        "p99_ms_median": 2.917,
+        "max_ms_median": 3.058,
+        "acquire_mean_ms_median": 1.261,
+        "submit_mean_ms_median": 0.015,
+        "present_mean_ms_median": 0.052
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 688.15,
+        "fps_min": 686.25,
+        "fps_max": 689.47,
+        "low1_fps_median": 478.32,
+        "p50_ms_median": 1.491,
+        "p95_ms_median": 1.655,
+        "p99_ms_median": 1.917,
+        "max_ms_median": 2.754,
+        "acquire_mean_ms_median": 0.083,
+        "submit_mean_ms_median": 0.011,
+        "present_mean_ms_median": 0.009
+      }
+    },
+    "fs_1080p_f1": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 479.59,
+        "fps_min": 479.27,
+        "fps_max": 482.78,
+        "low1_fps_median": 336.27,
+        "p50_ms_median": 1.968,
+        "p95_ms_median": 2.817,
+        "p99_ms_median": 2.896,
+        "max_ms_median": 3.072,
+        "acquire_mean_ms_median": 1.116,
+        "submit_mean_ms_median": 0.021,
+        "present_mean_ms_median": 0.072
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 478.29,
+        "fps_min": 476.72,
+        "fps_max": 482.48,
+        "low1_fps_median": 330.91,
+        "p50_ms_median": 1.984,
+        "p95_ms_median": 2.82,
+        "p99_ms_median": 2.964,
+        "max_ms_median": 3.137,
+        "acquire_mean_ms_median": 1.11,
+        "submit_mean_ms_median": 0.021,
+        "present_mean_ms_median": 0.072
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 722.97,
+        "fps_min": 721.56,
+        "fps_max": 723.32,
+        "low1_fps_median": 576.88,
+        "p50_ms_median": 1.39,
+        "p95_ms_median": 1.501,
+        "p99_ms_median": 1.558,
+        "max_ms_median": 2.684,
+        "acquire_mean_ms_median": 0.037,
+        "submit_mean_ms_median": 0.01,
+        "present_mean_ms_median": 0.009
+      }
+    },
+    "win_1080p_f4": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 219.55,
+        "fps_min": 219.06,
+        "fps_max": 219.55,
+        "low1_fps_median": 209.32,
+        "p50_ms_median": 4.551,
+        "p95_ms_median": 4.659,
+        "p99_ms_median": 4.728,
+        "max_ms_median": 4.881,
+        "acquire_mean_ms_median": 0.631,
+        "submit_mean_ms_median": 0.029,
+        "present_mean_ms_median": 0.085
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 219.64,
+        "fps_min": 219.51,
+        "fps_max": 219.73,
+        "low1_fps_median": 210.29,
+        "p50_ms_median": 4.55,
+        "p95_ms_median": 4.653,
+        "p99_ms_median": 4.713,
+        "max_ms_median": 4.861,
+        "acquire_mean_ms_median": 0.627,
+        "submit_mean_ms_median": 0.029,
+        "present_mean_ms_median": 0.085
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 221.32,
+        "fps_min": 221.22,
+        "fps_max": 221.35,
+        "low1_fps_median": 206.99,
+        "p50_ms_median": 4.515,
+        "p95_ms_median": 4.636,
+        "p99_ms_median": 4.773,
+        "max_ms_median": 5.0,
+        "acquire_mean_ms_median": 0.007,
+        "submit_mean_ms_median": 0.017,
+        "present_mean_ms_median": 0.01
+      }
+    },
+    "win_1080p_f8": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 119.55,
+        "fps_min": 119.55,
+        "fps_max": 119.6,
+        "low1_fps_median": 116.09,
+        "p50_ms_median": 8.358,
+        "p95_ms_median": 8.495,
+        "p99_ms_median": 8.575,
+        "max_ms_median": 8.662,
+        "acquire_mean_ms_median": 0.449,
+        "submit_mean_ms_median": 0.01,
+        "present_mean_ms_median": 0.03
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 119.55,
+        "fps_min": 119.51,
+        "fps_max": 119.56,
+        "low1_fps_median": 115.5,
+        "p50_ms_median": 8.352,
+        "p95_ms_median": 8.5,
+        "p99_ms_median": 8.579,
+        "max_ms_median": 8.692,
+        "acquire_mean_ms_median": 0.453,
+        "submit_mean_ms_median": 0.01,
+        "present_mean_ms_median": 0.03
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 117.62,
+        "fps_min": 117.51,
+        "fps_max": 117.73,
+        "low1_fps_median": 114.2,
+        "p50_ms_median": 8.5,
+        "p95_ms_median": 8.632,
+        "p99_ms_median": 8.688,
+        "max_ms_median": 8.889,
+        "acquire_mean_ms_median": 0.001,
+        "submit_mean_ms_median": 0.015,
+        "present_mean_ms_median": 0.01
+      }
+    },
+    "fifo_720p": {
+      "stock": {
+        "rounds": 3,
+        "fps_median": 60.0,
+        "fps_min": 60.0,
+        "fps_max": 60.0,
+        "low1_fps_median": 58.8,
+        "p50_ms_median": 16.661,
+        "p95_ms_median": 16.791,
+        "p99_ms_median": 16.882,
+        "max_ms_median": 17.103,
+        "acquire_mean_ms_median": 14.514,
+        "submit_mean_ms_median": 0.03,
+        "present_mean_ms_median": 0.094
+      },
+      "hedgehog_off": {
+        "rounds": 3,
+        "fps_median": 60.0,
+        "fps_min": 60.0,
+        "fps_max": 60.0,
+        "low1_fps_median": 58.94,
+        "p50_ms_median": 16.663,
+        "p95_ms_median": 16.777,
+        "p99_ms_median": 16.879,
+        "max_ms_median": 17.066,
+        "acquire_mean_ms_median": 14.521,
+        "submit_mean_ms_median": 0.03,
+        "present_mean_ms_median": 0.094
+      },
+      "hedgehog_on": {
+        "rounds": 3,
+        "fps_median": 60.0,
+        "fps_min": 60.0,
+        "fps_max": 60.0,
+        "low1_fps_median": 58.99,
+        "p50_ms_median": 16.661,
+        "p95_ms_median": 16.788,
+        "p99_ms_median": 16.888,
+        "max_ms_median": 17.093,
+        "acquire_mean_ms_median": 14.521,
+        "submit_mean_ms_median": 0.029,
+        "present_mean_ms_median": 0.094
+      }
+    }
+  },
+  "synthetic_metal_present_telemetry": {
+    "direct-vsync": {
+      "width": 1920,
+      "height": 1080,
+      "fill_passes": 4,
+      "max_drawables": 2,
+      "submit_fps": 60.2,
+      "displayed_fps": 60.0,
+      "submitted_frames": 302,
+      "displayed_frames": 302,
+      "dropped_frames": 0,
+      "superseded_frames": 0,
+      "input_to_display_p50_ms": 48.61,
+      "input_to_display_p99_ms": 48.67,
+      "submit_to_display_p50_ms": 32.06
+    },
+    "direct-immediate": {
+      "width": 1920,
+      "height": 1080,
+      "fill_passes": 4,
+      "max_drawables": 2,
+      "submit_fps": 358.84,
+      "displayed_fps": 358.52,
+      "submitted_frames": 1795,
+      "displayed_frames": 1795,
+      "dropped_frames": 0,
+      "superseded_frames": 0,
+      "input_to_display_p50_ms": 10.21,
+      "input_to_display_p99_ms": 10.89,
+      "submit_to_display_p50_ms": 7.59
+    },
+    "async-immediate": {
+      "width": 1920,
+      "height": 1080,
+      "fill_passes": 4,
+      "max_drawables": 2,
+      "submit_fps": 2965.6,
+      "displayed_fps": 359.97,
+      "submitted_frames": 14829,
+      "displayed_frames": 1802,
+      "dropped_frames": 0,
+      "superseded_frames": 13027,
+      "input_to_display_p50_ms": 9.08,
+      "input_to_display_p99_ms": 10.01,
+      "submit_to_display_p50_ms": 8.67
+    }
+  }
+}

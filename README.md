@@ -191,6 +191,23 @@ static SPIRV-Tools.
 
      `make kosmickrisp`
 
+     An opt-in build with [HedgehogWSI](https://github.com/masterhej/HedgehogWSI)'s decoupled Metal WSI
+     presenter (pinned Mesa + HedgehogWSI v0.6.1 + all framework patches + DOOM 2-image/Steam-overlay
+     compatibility patches) is also available without replacing `build/kosmickrisp`:
+
+     `make kosmickrisp-hedgehog`
+
+     The decoupled presenter defaults to **off** (`MESA_VK_WSI_METAL_DECOUPLED=false`). To test it
+     side-by-side in `IMMEDIATE` (VSync Off) or Adaptive VSync mode while keeping the same Vulkan loader
+     and driconf rules:
+
+     `RT_VULKAN_LIB="$PWD/build/kosmickrisp-hedgehog/libvulkan.1.dylib" VK_DRIVER_FILES="$PWD/build/kosmickrisp-hedgehog/kosmickrisp_icd.json" DRIRC_CONFIGDIR="$PWD/build/kosmickrisp-hedgehog/drirc.d" MESA_VK_WSI_METAL_DECOUPLED=true ./build/boot orig.exe "/path/to/DOOM" +com_skipIntroVideo 1`
+
+     To stage it into `build/kosmickrisp` for `make app`, run `make kosmickrisp-hedgehog KK_HEDGEHOG_STAGE=build/kosmickrisp`.
+     When the Steam overlay sets `MESA_KK_LEGACY_PRESENT`, the driver automatically falls back to the
+     framework's Metal 3 blit path. See [docs/benchmarks/hedgehogwsi-kosmickrisp-m4.md](docs/benchmarks/hedgehogwsi-kosmickrisp-m4.md)
+     for Apple M4 validation and benchmark results.
+
   3. Build the game from your copy (the usual CrossOver and Whisky Steam and GOG locations are searched
      if no path is given):
 

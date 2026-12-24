@@ -1,0 +1,36 @@
+From: Aleksandr Oreshkin <alex@oreshkin.org>
+Subject: [PATCH] wsi/metal: honor 2-image minImageCount on decoupled IMMEDIATE swapchains
+
+HedgehogWSI v0.6.1 clamped decoupled swapchain image counts to [3, 8].
+Applications that hardcode a 2-image swapchain and verify the exact image
+count returned by vkGetSwapchainImagesKHR (such as DOOM (2016) / id Tech 6,
+which requests minImageCount = 2 and aborts if more than 2 images are
+returned) fail at swapchain creation under MESA_VK_WSI_METAL_DECOUPLED=true.
+
+Lower the decoupled floor from 3 to 2 images while keeping 3..8 unchanged
+for applications that request 3 or more images. With 2 private slots, the
+decoupled presenter still keeps [CAMetalLayer nextDrawable] off the
+producer thread: a completed newer frame supersedes the READY_LATEST slot
+and immediately frees the older slot even while the presenter thread waits
+for a drawable.
+
+Signed-off-by: Aleksandr Oreshkin <alex@oreshkin.org>
+---
+ src/vulkan/wsi/wsi_common_metal.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/vulkan/wsi/wsi_common_metal.c b/src/vulkan/wsi/wsi_common_metal.c
+index 2222222..3333333 100644
+--- a/src/vulkan/wsi/wsi_common_metal.c
++++ b/src/vulkan/wsi/wsi_common_metal.c
+@@ -1164,7 +1164,7 @@ wsi_metal_surface_create_swapchain(VkIcdSurfaceBase *icd_surface,
+       return VK_ERROR_INITIALIZATION_FAILED;
+ 
+    const uint32_t num_images = decoupled ?
+-      CLAMP(pCreateInfo->minImageCount, 3u, WSI_METAL_MAX_IMAGES) : pCreateInfo->minImageCount;
++      CLAMP(pCreateInfo->minImageCount, 2u, WSI_METAL_MAX_IMAGES) : pCreateInfo->minImageCount;
+ 
+    VK_FROM_HANDLE(wsi_metal_swapchain, old_chain, pCreateInfo->oldSwapchain);
+    const bool defer_layer = decoupled || (old_chain && old_chain->presenter);
+-- 
+2.47.0

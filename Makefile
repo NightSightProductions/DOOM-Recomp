@@ -3,6 +3,7 @@
 #   make -j8 boot               build the runtime + translated game
 #   make app                    build/DOOM.app
 #   make kosmickrisp            build the Vulkan driver from Mesa (with the framework's patches)
+#   make kosmickrisp-hedgehog   opt-in KosmicKrisp with HedgehogWSI decoupled Metal WSI (MESA_VK_WSI_METAL_DECOUPLED=true)
 #   make steam-play             register the app with NightSight Recomp (NSR), the Steam Play tool (needs NotProton)
 FW        = framework
 PYTHON    = .venv/bin/python
@@ -66,6 +67,14 @@ $(eval $(call MODULE_RULES,bink2w64,$(BINK_DLL),gen_bink,--rebase 162000000 --no
 gen-dll: gen-superscriptx64
 gen-bink: gen-bink2w64
 .PHONY: gen-dll gen-bink
+
+# Opt-in KosmicKrisp build with HedgehogWSI's decoupled Metal WSI presenter (default OFF; opt in at runtime
+# with MESA_VK_WSI_METAL_DECOUPLED=true). Stages into build/kosmickrisp-hedgehog without replacing build/kosmickrisp;
+# set KK_HEDGEHOG_STAGE=build/kosmickrisp before `make app` to bundle it into DOOM.app.
+KK_HEDGEHOG_STAGE ?= $(BUILD)/kosmickrisp-hedgehog
+kosmickrisp-hedgehog:
+	STAGE_DIR="$(CURDIR)/$(KK_HEDGEHOG_STAGE)" MACOS_MIN="$(MACOS_MIN)" scripts/build_kosmickrisp_hedgehog.sh
+.PHONY: kosmickrisp-hedgehog
 
 # Steam Play: Play on DOOM's own Steam entry starts the app (framework/tools/nsr.py, NightSight Recomp)
 APP_PATH ?= $(CURDIR)/$(BUILD)/$(APP_NAME).app
