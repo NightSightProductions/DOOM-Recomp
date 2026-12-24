@@ -192,8 +192,8 @@ static SPIRV-Tools.
      `make kosmickrisp`
 
      An opt-in build with [HedgehogWSI](https://github.com/masterhej/HedgehogWSI)'s decoupled Metal WSI
-     presenter (pinned Mesa + HedgehogWSI v0.6.1 + all framework patches + DOOM 2-image/Steam-overlay
-     compatibility patches) is also available without replacing `build/kosmickrisp`:
+     presenter (pinned Mesa + HedgehogWSI v0.6.2 + all framework patches + Steam-overlay
+     compatibility patch) is also available without replacing `build/kosmickrisp`:
 
      `make kosmickrisp-hedgehog`
 

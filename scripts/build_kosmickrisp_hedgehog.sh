@@ -1,8 +1,9 @@
 #!/bin/bash
 #
 # Opt-in build of KosmicKrisp (Mesa's Vulkan driver for Metal) combining:
-#   - Pinned upstream Mesa (commit matching HedgehogWSI v0.6.1)
-#   - Pinned HedgehogWSI v0.6.1 decoupled Metal WSI patch series
+#   - Pinned upstream Mesa (commit matching HedgehogWSI v0.6.2)
+#   - Pinned HedgehogWSI v0.6.2 decoupled Metal WSI patch series (includes
+#     minImageCount=2 support on decoupled IMMEDIATE swapchains)
 #   - All Recomp-Framework KosmicKrisp patches (safe VS math, Steam overlay fallback,
 #     fillModeNonSolid, on-disk shader cache, device pipeline cache)
 #   - Compatibility patch preserving MESA_KK_LEGACY_PRESENT fallback behavior
@@ -29,8 +30,8 @@ FW_PATCH_DIR="$ROOT/framework/patches/mesa"
 MESA_REPO="${MESA_REPO:-https://gitlab.freedesktop.org/mesa/mesa.git}"
 MESA_PIN="${MESA_PIN:-cad5ef5553b83009f6e5c805011b653bd72a46db}"
 HEDGEHOG_REPO="${HEDGEHOG_REPO:-https://github.com/masterhej/HedgehogWSI.git}"
-HEDGEHOG_REF="${HEDGEHOG_REF:-v0.6.1}"
-HEDGEHOG_PIN="${HEDGEHOG_PIN:-3a9cd14c1d65754444fe4e315c40156b66e41ec3}"
+HEDGEHOG_REF="${HEDGEHOG_REF:-v0.6.2}"
+HEDGEHOG_PIN="${HEDGEHOG_PIN:-6e23634eb583f58debe2e1729dc7b5fba7b535d7}"
 
 MACOS_MIN="${MACOS_MIN:-26.0}"
 MESA_DIR="${MESA_DIR:-$ROOT/external/mesa-hedgehog}"

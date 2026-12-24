@@ -2,7 +2,7 @@ From: Aleksandr Oreshkin <alex@oreshkin.org>
 Subject: [PATCH] wsi/metal: keep MESA_KK_LEGACY_PRESENT fallback compatible with decoupled presenter
 
 Restore the Recomp-Framework Steam overlay compatibility hooks in
-src/vulkan/wsi/wsi_common_metal.c after applying the HedgehogWSI v0.6.1
+src/vulkan/wsi/wsi_common_metal.c after applying the HedgehogWSI v0.6.2
 decoupled Metal WSI patch series:
 
 - Include <stdlib.h> for getenv().

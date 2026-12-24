@@ -1,17 +1,17 @@
-# HedgehogWSI v0.6.1 KosmicKrisp Evaluation & Benchmarks (Issue #22)
+# HedgehogWSI v0.6.2 KosmicKrisp Evaluation & Benchmarks (Issue #22)
 
 **24 December 2026** · Apple M4 Mac mini (10-core GPU, 16 GiB unified memory) · macOS 27.3.1 (Build 26C91, SDK 27.3, Metal 4) · 1920×1080 @ 60.00 Hz display
 
-This report documents the opt-in `make kosmickrisp-hedgehog` build integrating [HedgehogWSI v0.6.1](https://github.com/masterhej/HedgehogWSI/tree/v0.6.1/upstream/kosmickrisp)'s decoupled Metal WSI presenter with DOOM Recomp's Recomp-Framework KosmicKrisp patches, together with Metal API validation and independent Apple M4 benchmarks on both real DOOM (2016) gameplay and controlled synthetic Vulkan/Metal workloads.
+This report documents the opt-in `make kosmickrisp-hedgehog` build integrating [HedgehogWSI v0.6.2](https://github.com/masterhej/HedgehogWSI/tree/v0.6.2/upstream/kosmickrisp)'s decoupled Metal WSI presenter with DOOM Recomp's Recomp-Framework KosmicKrisp patches, together with Metal API validation and independent Apple M4 benchmarks on both real DOOM (2016) gameplay and controlled synthetic Vulkan/Metal workloads.
 
 Raw sanitized measurements are stored in [data/m4_2026-12-24_results.json](data/m4_2026-12-24_results.json).
 
 ## Summary
 
 - **Opt-in & zero overhead when disabled:** `make kosmickrisp` and `build/kosmickrisp` remain unchanged. `make kosmickrisp-hedgehog` stages into `build/kosmickrisp-hedgehog`, and the decoupled presenter defaults to `MESA_VK_WSI_METAL_DECOUPLED=false`. With `DECOUPLED=false`, throughput matches the matched stock Mesa build within noise (`72.5` vs `72.5` FPS at 1080p; `97.7` vs `98.0` FPS at 720p; `540.0` vs `539.9` FPS synthetic).
-- **Two compatibility fixes required for DOOM (2016):**
-  1. `0001-wsi-metal-legacy-present-compat.patch`: restores `#include <stdlib.h>`, disables framebuffer-only drawables under `MESA_KK_LEGACY_PRESENT`, and conservatively disables the decoupled presenter when `MESA_KK_LEGACY_PRESENT` is set (the variable `framework/runtime/vulkan.c` sets when Steam injects `gameoverlayrenderer.dylib`).
-  2. `0002-wsi-metal-allow-two-image-decoupled-swapchain.patch`: lowers HedgehogWSI v0.6.1's decoupled swapchain image clamp from `[3, 8]` to `[2, 8]`. **Without this patch, DOOM (2016) aborts on launch under `MESA_VK_WSI_METAL_DECOUPLED=true`** (`FATAL ERROR: getSwapchainImagesKHR failed with error (VK_SUCCESS)`) because id Tech 6 requests `minImageCount = 2` and asserts that `vkGetSwapchainImagesKHR` returns exactly 2 images.
+- **Compatibility fixes for DOOM (2016):**
+  1. `0001-wsi-metal-legacy-present-compat.patch` (local): restores `#include <stdlib.h>`, disables framebuffer-only drawables under `MESA_KK_LEGACY_PRESENT`, and conservatively disables the decoupled presenter when `MESA_KK_LEGACY_PRESENT` is set (the variable `framework/runtime/vulkan.c` sets when Steam injects `gameoverlayrenderer.dylib`).
+  2. **2-image decoupled swapchain support (upstreamed in HedgehogWSI v0.6.2):** During initial testing against HedgehogWSI v0.6.1, DOOM (2016) aborted on launch under `MESA_VK_WSI_METAL_DECOUPLED=true` (`FATAL ERROR: getSwapchainImagesKHR failed with error (VK_SUCCESS)`) because id Tech 6 requests `minImageCount = 2` and asserts `vkGetSwapchainImagesKHR == 2`, whereas v0.6.1 clamped decoupled swapchains to `[3, 8]`. That fix was upstreamed into HedgehogWSI `v0.6.2` (`CLAMP(..., 2u, WSI_METAL_MAX_IMAGES)`), which produces a **bit-for-bit identical** `libvulkan_kosmickrisp.dylib` (SHA-256 `99f7abae43300fd886f6ceab847654660564fe36a50fba6f071833323cafb065`) without needing a second local compatibility patch.
 - **Real DOOM (2016) Campaign Level 1 ("The UAC") on base Apple M4 (10-core GPU):**
   - **1920×1080 Fullscreen, VSync Off (`IMMEDIATE`):** steady-state mean submitted FPS improves from `72.5` → **`74.0` FPS** (**+2.1%**, median `74.8` → **`77.2` FPS**, **+3.2%**, per-window gains up to **+4.0%**, keeping the heaviest W7 window above 60 FPS: `59.5` → `60.8` FPS).
   - **1280×720 Windowed, VSync Off (`IMMEDIATE`):** steady-state mean improves from `97.7` → **`101.2` FPS** (**+3.6%**, peak W5 window `113.8` → **`121.2` FPS**, **+6.5%**, max `122.8` FPS).
@@ -28,7 +28,7 @@ Raw sanitized measurements are stored in [data/m4_2026-12-24_results.json](data/
 make kosmickrisp-hedgehog
 ```
 
-This clones pinned upstream Mesa (`cad5ef5553b83009f6e5c805011b653bd72a46db`) and HedgehogWSI `v0.6.1` (`3a9cd14c1d65754444fe4e315c40156b66e41ec3`) into separate directories under `external/`, applies HedgehogWSI's 3 Metal WSI patches, all 5 Recomp-Framework Mesa patches, and the 2 compatibility patches in `scripts/kosmickrisp-hedgehog/`, compiles with `MACOS_MIN=26.0`, and stages into `build/kosmickrisp-hedgehog` without overwriting `build/kosmickrisp`.
+This clones pinned upstream Mesa (`cad5ef5553b83009f6e5c805011b653bd72a46db`) and HedgehogWSI `v0.6.2` (`6e23634eb583f58debe2e1729dc7b5fba7b535d7`) into separate directories under `external/`, applies HedgehogWSI's 3 Metal WSI patches, all 5 Recomp-Framework Mesa patches, and the Steam-overlay compatibility patch in `scripts/kosmickrisp-hedgehog/`, compiles with `MACOS_MIN=26.0`, and stages into `build/kosmickrisp-hedgehog` without overwriting `build/kosmickrisp`.
 
 ### Run side-by-side against the standard build
 
@@ -58,11 +58,11 @@ Even when bundled, the decoupled presenter remains **off by default** until `MES
 | DOOM-Recomp base | `89546e9d9f38826052cea94bfa0afd82b21948d7` |
 | Recomp-Framework submodule | `480b34a5f152b5fe9e796368ee479f5d0610a162` (unmodified) |
 | Mesa (both Stock & Hedgehog builds) | `cad5ef5553b83009f6e5c805011b653bd72a46db` |
-| HedgehogWSI | `v0.6.1` (`3a9cd14c1d65754444fe4e315c40156b66e41ec3`) |
+| HedgehogWSI (pinned in `make kosmickrisp-hedgehog`) | `v0.6.2` (`6e23634eb583f58debe2e1729dc7b5fba7b535d7`, upstreamed from `v0.6.1` + 2-image patch) |
 | Deployment target | macOS `26.0` (`-mmacosx-version-min=26.0`) |
 | Vulkan loader (`libvulkan.1.dylib`, identical across all runs) | SHA-256 `6453921b5e0562364d60a4d742fb2db12c3e4e8c2ac2fb6d5938b6453a644208` |
 | Stock + 5 framework patches driver | SHA-256 `ae9d0a38dc67109ee2efdcc0e93933aeda7d50d8edd7ece136e8e663e331d232` |
-| HedgehogWSI v0.6.1 + 5 framework + 2 compat driver | SHA-256 `99f7abae43300fd886f6ceab847654660564fe36a50fba6f071833323cafb065` |
+| HedgehogWSI v0.6.2 + 5 framework + 1 compat driver (bit-for-bit identical to benchmarked binary) | SHA-256 `99f7abae43300fd886f6ceab847654660564fe36a50fba6f071833323cafb065` |
 | Compiler warnings in touched KosmicKrisp / WSI files | `0` |
 
 ## Metal API Validation & Correctness (`MTL_DEBUG_LAYER=1`)
@@ -71,12 +71,12 @@ All validation tests ran on Apple M4 with `MTL_DEBUG_LAYER=1` enabled (disabled 
 
 | Test Suite | Configuration | Result | Key Assertions |
 | --- | --- | --- | --- |
-| `m4_wsi_torture` (48 resizes, 6 `IMM↔FIFO` switches, sRGB, `present_id2`/`wait2`, 10-bit, 6 teardowns) | Stock + 5 framework patches | **PASS** | `IMM max=3`, 0 Metal errors |
+| `m4_wsi_torture` (48 resizes, 6 `IMM↔FIFO` switches, sRGB, `present_id2`/`wait2`, 10-bit, `two_image_immediate` 4 resizes / 55 frames, 6 teardowns) | Stock + 5 framework patches | **PASS** | `IMM max=3`, 0 Metal errors |
 | `m4_wsi_torture` | Stock + `MESA_KK_LEGACY_PRESENT=1` | **PASS** | `IMM max=3`, 0 Metal errors |
-| `m4_wsi_torture` | Hedgehog (env unset / default) | **PASS** | `IMM max=3` (confirms default `false`), 0 Metal errors |
-| `m4_wsi_torture` | Hedgehog + `DECOUPLED=false` | **PASS** | `IMM max=3`, 0 Metal errors |
-| `m4_wsi_torture` | Hedgehog + `DECOUPLED=true` | **PASS** | `IMM max=8` via `surface_maintenance1`, 0 Metal errors |
-| `m4_wsi_torture` | Hedgehog + `DECOUPLED=true` + `MESA_KK_LEGACY_PRESENT=1` | **PASS** | `IMM max=3` (clean Steam overlay fallback), 0 Metal errors |
+| `m4_wsi_torture` | Hedgehog v0.6.2 (env unset / default) | **PASS** | `IMM max=3` (confirms default `false`), `images=2`, 0 Metal errors |
+| `m4_wsi_torture` | Hedgehog v0.6.2 + `DECOUPLED=false` | **PASS** | `IMM max=3`, `images=2`, 0 Metal errors |
+| `m4_wsi_torture` | Hedgehog v0.6.2 + `DECOUPLED=true` | **PASS** | `IMM max=8` via `surface_maintenance1`, `images=2`, 0 Metal errors |
+| `m4_wsi_torture` | Hedgehog v0.6.2 + `DECOUPLED=true` + `MESA_KK_LEGACY_PRESENT=1` | **PASS** | `IMM max=3` (clean Steam overlay fallback), `images=2`, 0 Metal errors |
 | DOOM-style 2-image `IMMEDIATE` test (`8 resizes × 40 frames = 320 frames`) | Hedgehog + `DECOUPLED=true` | **PASS** | Exact `vkGetSwapchainImagesKHR == 2`, 0 Metal errors |
 | DOOM-style 2-image `IMMEDIATE` test | Hedgehog + `DECOUPLED=true` + `MESA_KK_LEGACY_PRESENT=1` | **PASS** | Exact `vkGetSwapchainImagesKHR == 2`, 0 Metal errors |
 | `DOOM.app` bundle packaging & signing | Bundled Hedgehog driver (`codesign --verify --deep --strict`) | **PASS** | Auto-loads `Contents/Frameworks/kosmickrisp/` & `Contents/Resources/kosmickrisp/` |
