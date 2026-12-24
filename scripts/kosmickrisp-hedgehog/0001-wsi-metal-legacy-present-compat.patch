@@ -1,0 +1,62 @@
+From: Aleksandr Oreshkin <alex@oreshkin.org>
+Subject: [PATCH] wsi/metal: keep MESA_KK_LEGACY_PRESENT fallback compatible with decoupled presenter
+
+Restore the Recomp-Framework Steam overlay compatibility hooks in
+src/vulkan/wsi/wsi_common_metal.c after applying the HedgehogWSI v0.6.2
+decoupled Metal WSI patch series:
+
+- Include <stdlib.h> for getenv().
+- Disable the decoupled presenter when MESA_KK_LEGACY_PRESENT is set so
+  Steam overlay injection stays on the framework's Metal 3 blit-and-present
+  fallback path.
+- Request non-framebuffer-only CAMetalLayer drawables when
+  MESA_KK_LEGACY_PRESENT is set, since that path copies into the drawable
+  texture with a Metal blit encoder.
+
+Signed-off-by: Aleksandr Oreshkin <alex@oreshkin.org>
+---
+ src/vulkan/wsi/wsi_common_metal.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/src/vulkan/wsi/wsi_common_metal.c b/src/vulkan/wsi/wsi_common_metal.c
+index 1111111..2222222 100644
+--- a/src/vulkan/wsi/wsi_common_metal.c
++++ b/src/vulkan/wsi/wsi_common_metal.c
+@@ -20,6 +20,7 @@
+ #include "vulkan/vulkan_core.h"
+ 
+ #include <assert.h>
++#include <stdlib.h>
+ 
+ struct wsi_metal {
+    struct wsi_interface base;
+@@ -51,6 +52,7 @@ static bool
+ wsi_metal_supports_decoupled(const struct wsi_device *wsi)
+ {
+    return !wsi->sw &&
++          !getenv("MESA_KK_LEGACY_PRESENT") &&
+           (wsi->override_present_mode == VK_PRESENT_MODE_MAX_ENUM_KHR ||
+            wsi->override_present_mode == VK_PRESENT_MODE_IMMEDIATE_KHR) &&
+           wsi->metal.get_mtl_device &&
+@@ -1042,14 +1044,17 @@ wsi_metal_configure_layer(const CAMetalLayer *layer, const struct wsi_device *ws
+    const uint32_t drawable_count = device ? 2u : image_count;
+ 
+    /* Hardware presenters render into framebuffer-only drawables. Keep the
+-    * layer non-opaque to work around Metal 4 composition issues. */
++    * layer non-opaque to work around Metal 4 composition issues.
++    * MESA_KK_LEGACY_PRESENT copies the frame into the drawable with a blit,
++    * which framebuffer-only drawables don't allow. */
+    const bool opaque = info->compositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
++   const bool framebuffer_only = !wsi->sw && !getenv("MESA_KK_LEGACY_PRESENT");
+    return wsi_metal_layer_configure(layer, device, info->imageExtent.width,
+                                     info->imageExtent.height, drawable_count,
+                                     info->imageFormat, info->imageColorSpace,
+                                     opaque && wsi->sw,
+                                     info->presentMode == VK_PRESENT_MODE_IMMEDIATE_KHR,
+-                                    !wsi->sw);
++                                    framebuffer_only);
+ }
+ 
+ static void
+-- 
+2.47.0
